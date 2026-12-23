@@ -403,6 +403,23 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 #finder-info{font-weight:600}
 #view-optimise li button.find-link{display:block;background:var(--mist);color:var(--accent)}
 
+#view-fund{font-size:14px;line-height:1.6}
+#view-fund .find-link{margin:10px}
+#view-fund .metrics b{font-size:23px}
+#fund-totals p{padding:14px;background:var(--mist);margin:18px 0;border-radius:14px}
+#ledgers{margin:16px 0}
+#ledgers details{margin:10px 0;padding:8px}
+#ledgers summary{color:var(--accent);font-size:16px}
+#ledgers form{padding:10px}
+.expense-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:14px}
+.expense-grid input{min-width:0;width:100%;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+.fund-scroll{overflow:auto}
+.fund-scroll table{width:100%;font-variant-numeric:tabular-nums}
+.fund-scroll th,.fund-scroll td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line)}
+.fund-scroll th:first-child{text-align:left}
+#fund-link{padding:12px 20px;margin-bottom:12px}
+#fund-link b{font-size:21px}
+#comparisons .warning{color:var(--ink);background:var(--mist);padding:10px;border-radius:10px}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -461,7 +478,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
    <div><small>TRIPS</small><b id="stat-trips"></b><span id="travel-summary"></span></div>
    <div><small>TRIP BUDGETS</small><b id="spend"></b>Estimated total</div>
   </div>
-  <button class="paper opt-link" onclick="switchTab('optimise')"><span><b>Leave optimiser</b>Find long weekends and compare annual plans</span><em>↗</em></button>
+  <button id="fund-link" class="paper opt-link" onclick="switchTab('fund')"><span><b>Travel fund</b><span id="fund-caption"></span></span><em>↗</em></button>
+  <button class="paper opt-link" onclick="switchTab('optimise')" ><span><b>Leave optimiser</b>Find long weekends and compare annual plans</span><em>↗</em></button>
   <div class="paper year"><div class="rowtitle"><h2>2027 at a glance</h2><span>PTO + FL used · Coral marks trips</span></div>
    <div id="strip"></div>
   </div>
@@ -469,6 +487,29 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
   <div id="picks"></div>
  </section>
  <div id="balance" class="hidden"></div>
+<section id="view-fund" class="tab-view hidden">
+ <div class="paper opt-box">
+  <div class="rowtitle"><h2>Travel fund · 2027</h2><button onclick="switchTab('optimise')">Optimise leave →</button></div>
+  <p>Enter your own figures in rupees. The initial values are examples. We credit savings at the start of each month and charge each trip in full on departure.</p>
+  <form id="fund-settings" onsubmit="event.preventDefault();saveFund()">
+   <div class="opt-controls">
+    <label>Annual spending limit<input id="fund-limit" type="number" min="0" max="100000000" required></label>
+    <label>Opening balance<input id="fund-opening" type="number" min="0" max="100000000" required></label>
+    <label>Monthly savings<input id="fund-monthly" type="number" min="0" max="100000000" required></label>
+    <label>Allowance per break for two<input id="fund-unit" type="number" min="1" max="100000000" required></label>
+   </div>
+   <label><input type="checkbox" id="fund-enabled"> Limit optimiser suggestions to funded breaks</label>
+   <button class="find-link" type="submit">Save settings</button>
+  </form>
+ </div>
+ <div id="fund-totals" aria-live="polite"></div>
+ <div class="rowtitle"><h2>Trip expenses</h2><button onclick="switchTab('board')">My trips →</button></div>
+ <p>Estimates start with a suggested split of each trip budget. Enter final amounts for settled categories. Blank actuals keep the estimate in the forecast. Enter 0 for a free item.</p>
+ <div id="ledgers"></div>
+ <div class="paper opt-box"><h2>Monthly cash flow</h2>
+ <p>Negative balances show a funding gap. Applied leave dates carry no expense until you add a trip.</p>
+ <div class="fund-scroll"><table><thead><tr><th>Month</th><th>Saved</th><th>Trips</th><th>Closing balance</th></tr></thead><tbody id="cashflow"></tbody></table></div></div>
+</section>
 <section id="view-finder" class="tab-view hidden">
  <div class="paper opt-box">
   <div class="rowtitle"><h2>Where can we go?</h2><button id="finder-back" onclick="switchTab('optimise')">Leave optimiser →</button></div>
@@ -477,6 +518,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
    <label>Depart<input type="date" id="depart" min="2027-01-01" max="2027-12-31" value="2027-01-01"></label>
    <label>Return<input type="date" id="return-date" min="2027-01-01" max="2027-12-31" value="2027-01-03"></label>
    <label>Budget for two (₹)<input type="number" min="1" step="1000" value="40000" id="pair-budget"></label>
+   <label>Spending style<select id="spending"><option>Economy</option><option selected>Comfort</option><option>Premium</option></select></label>
    <label>Preferred style<select id="interest"><option>Any</option><option>Coast</option><option>Heritage</option><option>Hills</option><option>Wildlife</option><option>Culture</option><option>City</option><option>Nature</option></select></label>
    <label>Region<select id="scope"><option value="all">All destinations</option><option value="india">India</option><option value="abroad">International</option></select></label>
    <label>Find a place<input id="place-query" type="search" placeholder="City, state or country"></label>
@@ -484,7 +526,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
   <label><input type="checkbox" id="fits" onchange="renderFinder()"> Only show trips within budget and suggested duration</label>
   <p id="finder-info" role="status"></p>
   <details><summary>How to read these estimates</summary>
-   Planning assumptions, December 2026. Travel times include approximate transfers from Hyderabad. Usable days subtract both journeys at 16 waking hours per day. Prices include estimated transport and daily expenses for two, excluding visas, entry fees, insurance and shopping. Verify fares, connections, permits and seasonal access before booking. Travel references give destination background. Scores and budgets are planner estimates, not live quotes or forecasts.
+   Daily expenses use 75% for Economy, 100% for Comfort or 160% for Premium. Transport stays fixed. Planning assumptions, December 2026. Travel times include approximate transfers from Hyderabad. Usable days subtract both journeys at 16 waking hours per day. Prices include estimated transport and daily expenses for two, excluding visas, entry fees, insurance and shopping. Verify fares, connections, permits and seasonal access before booking. Travel references give destination background. Scores and budgets are planner estimates, not live quotes or forecasts.
   </details>
  </div>
  <div id="compare-places"></div><div id="matches"></div>
@@ -494,7 +536,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
  <div class="paper opt-box">
   <div class="rowtitle"><h2>Leave optimiser</h2><button onclick="jumpMonth(-1)">Calendar →</button></div>
   <p>Compare breaks around weekends and fixed holidays. Existing trips and manual leave stay protected. The reserve applies to this simulation.</p>
-  <div id="applied"></div>
+  <button class="find-link" onclick="switchTab('fund')">Travel fund settings</button>
+  <p id="fund-mode"></p><div id="applied"></div>
   <div class="opt-controls" oninput="comparePlans()">
    <label>From<input id="from-date" type="date" value="2027-01-01" min="2027-01-01" max="2027-12-31"></label>
    <label>Through<input id="until-date" type="date" value="2027-12-31" min="2027-01-01" max="2027-12-31"></label>
@@ -600,6 +643,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                 <div>
                     <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">My Trip Board</h2>
+                    <button class="text-sage underline" onclick="switchTab('fund')">Track expenses and savings →</button>
                     <p class="text-sm text-muted">Manage budgets in ₹, custom notes, and packing checklists for your chosen trips.</p>
                 </div>
                 <div class="flex items-center gap-3 flex-wrap">
@@ -1308,7 +1352,113 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             const img='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180"><rect width="300" height="180" fill="#184e49"/><text x="150" y="112" text-anchor="middle" font-size="65">${art}</text></svg>`);
             return {id,destination,region,theme,mode,hours,min:+min,fare:+fare*1000,daily:+daily*1000,highlights,season,url,img};
         });
-        function evaluatePlace(place,dates,cap,interest) {
+        const categories=['Return transport','Stay','Meals','Local travel','Activities','Other'];
+        const fundDefaults={limit:240000,opening:30000,monthly:15000,unit:20000,enabled:false};
+        const styles={Economy:0.75,Comfort:1,Premium:1.6};
+        function validFund(f) {
+            return f && typeof f.enabled==='boolean' && ['limit','opening','monthly','unit'].every(k=>
+                Number.isInteger(f[k]) && f[k]>=(k==='unit'?1:0) && f[k]<=100000000);
+        }
+        function splitBudget(amount) {
+            const parts=[35,30,15,8,7].map(n=>Math.floor(amount*n/100));
+            return [...parts,amount-parts.reduce((a,b)=>a+b,0)];
+        }
+        function ledgerFor(t) {
+            const c=getTripCustom(t);
+            const estimate=c.estimate||splitBudget(c.budget), actual=c.actual||Array(6).fill(null);
+            return {estimate,actual,spent:actual.reduce((s,x)=>s+(x??0),0),
+                forecast:estimate.reduce((s,x,i)=>s+(actual[i]??x),0)};
+        }
+        function commitments() {
+            return planned(state).map(t=>({date:t.startDate,cost:ledgerFor(t).forecast,id:t.id}));
+        }
+        function project(f,entries) {
+            const flows=[],departures={};
+            let total=0,need=0,low=Infinity;
+            const sorted=[...entries].sort((a,b)=>a.date.localeCompare(b.date));
+            for(let m=1;m<=12;m++){
+                let out=0;
+                for(const e of sorted) if(Number(e.date.slice(5,7))===m){
+                    out+=e.cost; total=Number((total+e.cost).toFixed(2));
+                    if(e.id) departures[e.id]=f.opening+m*f.monthly-total;
+                }
+                const balance=Number((f.opening+m*f.monthly-total).toFixed(2));
+                need=Math.max(need,Math.ceil((total-f.opening)/m-1e-8));
+                low=Math.min(low,balance);
+                flows.push({out,balance});
+            }
+            return {flows,departures,total,need,low,left:f.limit-total};
+        }
+        function availableBreaks(f,entries) {
+            const model=project(f,entries);
+            // Protect future commitments as well as the balance at departure.
+            let headroom=model.left;
+            return model.flows.map(x=>x.balance).reverse().map(balance=>{
+                headroom=Math.min(headroom,balance);
+                return Math.max(0,Math.floor(headroom/f.unit));
+            }).reverse();
+        }
+        // Preserve unfinished edits to other trips when a single form is saved.
+        function refreshFundExcept(saved) {
+            const drafts=[];
+            for(const form of document.querySelectorAll('#view-fund form')){
+                if(form.id===saved) continue;
+                for(const input of form.querySelectorAll('input')) drafts.push([input.id,input.value,input.checked,form.closest('details')?.open]);
+            }
+            renderFund();
+            for(const [id,value,checked,expanded] of drafts){
+                const el=byId(id);
+                el.value=value;
+                el.checked=checked;
+                if(expanded) el.closest('details').open=true;
+            }
+        }
+        function saveFund() {
+            const next={enabled:byId('fund-enabled').checked};
+            for(const key of ['limit','opening','monthly','unit']) next[key]=byId('fund-'+key).valueAsNumber;
+            if(!validFund(next)) return showToast('Check fund amounts');
+            state.fund=next;
+            saveState();refreshFundExcept('fund-settings');renderOverview();
+            showToast('Travel fund updated');
+        }
+        function saveLedger(id) {
+            const t=findTripById(id),c=getTripCustom(t);
+            const read=key=>categories.map((_,i)=>{
+                const input=byId(key+'-'+id+'-'+i);
+                return key==='actual' && !input.value?null:input.valueAsNumber;
+            });
+            const estimate=read('estimate'),actual=read('actual');
+            if(!estimate.every(money)||!actual.every(x=>x===null||money(x))) return showToast('Check expense amounts');
+            c.estimate=estimate;c.actual=actual;c.budget=Number(estimate.reduce((a,b)=>a+b,0).toFixed(2));
+            saveState();refreshFundExcept('ledger-'+id);renderOverview();renderTripBoard();renderPlannerCards();
+            showToast('Trip expenses updated');
+        }
+        function renderFund(){
+            const f=state.fund,rows=planned(state).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+            for(const key of ['limit','opening','monthly','unit']) byId('fund-'+key).value=f[key];
+            byId('fund-enabled').checked=f.enabled;
+            const m=project(f,commitments());
+            const sum=fn=>rows.reduce((s,t)=>s+fn(t),0);
+            const stats=[['Estimated',sum(t=>getTripCustom(t).budget)],['Recorded',sum(t=>ledgerFor(t).spent)],['Forecast',m.total],
+                [m.left<0?'Over budget':'Budget left',Math.abs(m.left)],['Monthly savings needed',m.need]];
+            byId('fund-totals').innerHTML='<div class="metrics paper">'+stats.map(([name,v])=>`<div>${name}<b>${price(v)}</b></div>`).join('')+'</div>'+
+                `<p class="reason">${m.low<0?'Peak funding gap '+price(-m.low)+'. Increase monthly savings by '+price(m.need-f.monthly)+'.':'Current savings cover scheduled departures.'} ${m.left<0?'Annual limit exceeded by '+price(-m.left)+'.':''}</p>`;
+            byId('ledgers').innerHTML=rows.map(t=>{
+                const c=getTripCustom(t),l=ledgerFor(t),bal=m.departures[t.id];
+                const field=(key,i,val)=>`<input type="number" min="0" max="100000000" step="0.01" ${key==='estimate'?'required':''} aria-label="${categories[i]} ${key}" id="${key}-${t.id}-${i}" value="${val??''}" placeholder="—">`;
+                return `<details class="paper"><summary>${escapeText(c.destination)} · ${fmtShort(t.startDate)}<br>
+                Forecast ${price(l.forecast)} · ${bal<0?'Short by '+price(-bal):price(bal)+' left at departure'}</summary>
+                <form id="ledger-${t.id}" onsubmit="event.preventDefault();saveLedger('${t.id}')">
+                <div class="expense-grid"><b>Category</b><b>Estimate</b><b>Actual</b>
+                ${categories.map((label,i)=>`<span>${label}</span>${field('estimate',i,l.estimate[i])}${field('actual',i,l.actual[i])}`).join('')}</div>
+                <p>Estimate ${price(c.budget)} · Recorded ${price(l.spent)} · Forecast difference ${price(l.forecast-c.budget)}</p>
+                <button class="find-link">Save expenses</button></form></details>`;
+            }).join('')||'<p>Add a destination in Explore to start tracking expenses.</p>';
+            byId('cashflow').innerHTML=m.flows.map((r,i)=>`<tr><th>${new Date(2027,i,1).toLocaleString('en-IN',{month:'short'})}</th>
+                <td>${price(f.monthly)}</td><td>${price(r.out)}</td><td class="${r.balance<0?'text-coral':''}">${price(r.balance)}</td></tr>`).join('');
+        }
+        function evaluatePlace(place,dates,cap,interest,style='Comfort') {
+            place={...place,daily:Math.round(place.daily*(styles[style]||1))};
             const n=dates.length, budget=place.fare+place.daily*n;
             const usable=Math.max(0,n-place.hours*2/16);
             const fit=dates.filter(d=>place.season.includes(Number(d.slice(5,7)))).length/n;
@@ -1316,7 +1466,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 interest==='Any'||place.theme===interest?10:0].map(Math.round);
             return {...place,budget,usable,fit,parts,score:parts.reduce((a,b)=>a+b,0),enough:n>=place.min,within:budget<=cap};
         }
-        const price=n=>'₹'+n.toLocaleString('en-IN');
+        const price=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2});
         let shortlist=[],shown=6,results=[],tripRange=null;
         function openFinder(start,end) {
             if(start && end) {
@@ -1327,12 +1477,13 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             switchTab('finder');
             byId('finder-back').hidden=!byId('applied').innerHTML && !scenarios.length;
         }
-        function rateAll(dates,cap,interest) {
-            return places.map(p=>evaluatePlace(p,dates,cap,interest))
+        function rateAll(dates,cap,interest,style='Comfort') {
+            return places.map(p=>evaluatePlace(p,dates,cap,interest,style))
                 .sort((a,b)=>Number(b.enough)-Number(a.enough)||Number(b.within)-Number(a.within)||b.score-a.score||a.budget-b.budget);
         }
         function finderCard(p) {
             const selected=shortlist.includes(p.id);
+            const check=project(state.fund,[...commitments(),{date:tripRange.start,cost:p.budget}]);
             const names=p.season.map(m=>'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]);
             const caveats=[];
             if(!p.enough) caveats.push('Allow at least '+p.min+' days');
@@ -1345,6 +1496,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 <h3>${p.destination}</h3><p>${p.highlights}</p>
                 <b>${price(p.budget)} for two</b>
                 <p>${routeLabels[p.mode]} · ~${p.hours} h each way<br>~${p.usable.toFixed(1)} usable days · ${p.min} days suggested minimum</p>
+                <p>${tripRange.block?'':check.left<0?'Annual limit exceeded by '+price(-check.left):check.low<0?'Projected funding gap '+price(-check.low):'Within travel fund'}</p>
                 <p class="reason">${caveats.join(' · ')}</p>
                 <details><summary>Why this score?</summary>
                 <p>Season ${p.parts[0]}/25 · Duration ${p.parts[1]}/25 · Budget ${p.parts[2]}/20 · Usable time ${p.parts[3]}/20 · Style ${p.parts[4]}/10</p>
@@ -1379,7 +1531,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 p+state.ptoDates.length>state.ptoAllowance||f+state.flDates.length>2?'Exceeds available leave':'';
             tripRange={start,end,days:dates.length,cap,interest,block};
             summary.textContent=dates.length+' days · Additional leave needed for this trip · '+p+' PTO + '+f+' FL'+(block?' · '+block:'');
-            results=rateAll(dates,cap,interest);
+            results=rateAll(dates,cap,interest,byId('spending').value);
             const q=byId('place-query').value.trim().toLowerCase(),scope=byId('scope').value;
             const matches=results.filter(r=>(r.destination+' '+r.region+' '+r.highlights).toLowerCase().includes(q)
                 && (scope==='all'||(scope==='abroad')===(r.mode==='I'))
@@ -1398,6 +1550,9 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             if(!confirm('Add '+p.destination+' from '+fmtShort(start)+' to '+fmtShort(end)+' for an estimated '+price(p.budget)+'? '+byId('finder-info').textContent+' This adds the trip only, not the full optimiser plan.')) return;
             const t=makeCustom('custom-'+start+'-'+Date.now(),{...p,startDate:start,endDate:end});
             if(!canAdd(t)) return;
+            const daily=p.budget-p.fare;
+            const split=[.44,.25,.12,.12].map(x=>Math.floor(x*daily));
+            getTripCustom(t).estimate=[p.fare,...split,daily-split.reduce((a,b)=>a+b,0)];
             finishCustom(t);
             switchTab('board');
         }
@@ -1468,10 +1623,20 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 check(record(c) && typeof c.destination === 'string' && typeof c.notes === 'string' && money(c.budget));
                 check(record(c.packing) && Object.values(c.packing).every(v => typeof v === 'boolean'));
                 custom[id] = {destination:c.destination, notes:c.notes, budget:c.budget, packing:c.packing};
+                if(c.estimate!==undefined){
+                    check(Array.isArray(c.estimate)&&c.estimate.length===6&&c.estimate.every(money));
+                    check(Math.abs(c.estimate.reduce((a,b)=>a+b,0)-c.budget)<0.01);
+                    custom[id].estimate=c.estimate;
+                }
+                if(c.actual!==undefined){
+                    check(Array.isArray(c.actual)&&c.actual.length===6&&c.actual.every(x=>x===null||money(x)));
+                    custom[id].actual=c.actual;
+                }
             }
             const bridge=raw.bridge===undefined?[]:raw.bridge;
             check(Array.isArray(bridge) && bridge.length<=365 && bridge.every((d,i)=>validDay(d) && (!i || d>bridge[i-1])));
-            return recalculate({version:3, bridge, selected:raw.selected, customTrips, manual:[...new Set(manual)],
+            check(raw.fund===undefined||validFund(raw.fund));
+            return recalculate({version:3, fund:{...(raw.fund||fundDefaults)}, bridge, selected:raw.selected, customTrips, manual:[...new Set(manual)],
                 ptoAllowance:raw.ptoAllowance, custom});
         }
 
@@ -1722,6 +1887,8 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             byId('pto-bar').max = state.ptoAllowance || 1;
             byId('pto-bar').value = state.ptoDates.length;
             byId('fl-bar').value = state.flDates.length;
+            const model=project(state.fund,commitments());
+            byId('fund-caption').textContent=price(model.total)+' forecast · '+(model.left<0?price(-model.left)+' over limit':price(model.left)+' left in budget')+(model.low<0?' · Funding gap '+price(-model.low):'');
             byId('spend').textContent = '₹'+cost.toLocaleString('en-IN');
             byId('strip').innerHTML = Array.from({length:12},(_,i)=>{
                 const name = new Date(2027,i,1).toLocaleString('en-US',{month:'short'});
@@ -2338,6 +2505,10 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             const c = getTripCustom(t);
             const amount = Number(document.getElementById('modal-budget-input').value);
             if (!money(amount)) return showToast('Enter a valid non-negative budget');
+            if(amount!==c.budget && c.estimate){
+                if(!confirm('Changing the total resets the category estimates. Recorded expenses stay unchanged. Continue?')) return;
+                delete c.estimate;
+            }
             c.destination = document.getElementById('modal-dest-input').value.trim() || t.destination;
             c.budget = amount;
             c.notes = document.getElementById('modal-notes-input').value.trim();
@@ -2398,8 +2569,12 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
         // Weighted interval scheduling. Each row gives the best attainable score
         // through that day for every remaining PTO and floating leave budget.
         function bestBreaks(windows,cfg,mode) {
-            const stride=cfg.fl+1, width=(cfg.pto+1)*stride;
-            const scores=new Int32Array(366*width), picks=new Int32Array(scores.length);
+            // Additional dimension is the maximum number of funded breaks.
+            // At each departure cap the prefix by every later month's cash balance.
+            const capacity=cfg.capacity;
+            const limit=capacity?Math.min(capacity[11],Math.floor((365+cfg.gap)/(cfg.min+cfg.gap))):0;
+            const stride=cfg.fl+1, layer=(cfg.pto+1)*stride,width=layer*(limit+1);
+            const scores=new Int32Array(366*width), picks=new Uint16Array(scores.length);
             const ends=Array.from({length:366},()=>[]);
             windows.forEach((w,i)=>ends[w.end+1].push(i));
             for(let day=1;day<=365;day++) {
@@ -2410,9 +2585,13 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                     const cost=w.p+w.f;
                     const value=mode===1 ? 100000-cost*400+w.days :
                         ((mode===2 && w.days>=7 ? w.days*400 : 0)+w.days)*100-cost;
+                    const cap=capacity?capacity[Number(yearDates[w.start].slice(5,7))-1]:0;
+                    if(capacity && cap===0) continue;
+                    for(let k=capacity?1:0;k<=limit;k++)
                     for(let p=w.p;p<=cfg.pto;p++) for(let f=w.f;f<=cfg.fl;f++) {
-                        const slot=day*width+p*stride+f;
-                        const score=value+scores[prev*width+(p-w.p)*stride+f-w.f];
+                        const slot=day*width+k*layer+p*stride+f;
+                        const prior=capacity?Math.min(cap,k)-1:0;
+                        const score=value+scores[prev*width+prior*layer+(p-w.p)*stride+f-w.f];
                         if(score>scores[slot]) {
                             scores[slot]=score;
                             picks[slot]=id+1;
@@ -2420,12 +2599,13 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                     }
                 }
             }
-            let day=365,p=cfg.pto,f=cfg.fl;
+            let day=365,p=cfg.pto,f=cfg.fl,k=limit;
             const breaks=[];
             while(day>0) {
-                const id=picks[day*width+p*stride+f]-1;
+                const id=picks[day*width+k*layer+p*stride+f]-1;
                 if(id<0){day--;continue;}
                 const w=windows[id];
+                if(capacity) k=Math.min(k,capacity[Number(yearDates[w.start].slice(5,7))-1])-1;
                 breaks.unshift(w);
                 day=w.start-cfg.gap;
                 p-=w.p; f-=w.f;
@@ -2462,6 +2642,8 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             scenarios=[];
             const base=recalculate({...state,bridge:[]});
             const current=state.bridge || [];
+            const fund=state.fund,booked=commitments();
+            byId('fund-mode').textContent=(fund.enabled?'Funding limits on':'Funding limits off · comparison only')+' · '+price(fund.unit)+' per new break for two. Trip expenses replace this allowance when you replan.';
             byId('applied').innerHTML=current.length ?
                 `<details><summary>Applied plan · ${current.length} days off</summary>
                 <ul>${groupedBreaks(current).map(describeBreak).join('')}</ul></details>
@@ -2482,17 +2664,27 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             if(cfg.pto<0) return output.textContent='Your commitments leave only '+(cfg.pto+cfg.reserve)+' PTO days. Reduce the reserve to continue.';
             const options=bridgeCandidates(base,cfg);
             if(!options.length) return output.textContent='No suitable breaks. Try shorter stays, a smaller gap or a wider date range.';
+            if(fund.enabled) {
+                const committed=project(fund,booked);
+                if(committed.left<0||committed.low<0) return output.textContent='Existing trips already exceed your fund. Review the travel fund settings.';
+                cfg.capacity=availableBreaks(fund,booked);
+            }
             scenarios=strategies.map((_,i)=>bestBreaks(options,cfg,i));
+            if(!scenarios[0].length) return output.textContent='No breaks fit the current funding limits. Review savings or the per-break allowance.';
             const distinct=new Set(scenarios.map(s=>JSON.stringify(s))).size;
             output.innerHTML=`<p>${options.length} possible windows · ${cfg.pto} PTO and ${cfg.fl} FL available after commitments and reserve.
                 ${distinct<3?'Some goals favour the same dates.':''}</p><div class="compare-grid">`+
                 scenarios.map((plan,i)=>{
                     const days=bridgeDates(plan), p=plan.reduce((n,w)=>n+w.p,0),f=plan.reduce((n,w)=>n+w.f,0);
+                    const budget=project(fund,[...booked,...plan.map(w=>({date:yearDates[w.start],cost:fund.unit}))]);
                     const active=days.join()===current.join();
                     return `<article class="paper"><h3>${strategies[i][0]}</h3><p>${strategies[i][1]}</p>
                         <strong>${days.length} days off</strong> · ${plan.length} breaks
                         <p>${p} PTO + ${f} FL · ${cfg.pto+cfg.reserve-p} PTO left</p>
-                        <button onclick="applyScenario(${i})" ${active?'disabled':''}>${active?'Applied':current.length?'Replace plan':'Apply plan'}</button>
+                        <p class="warning">${price(plan.length*fund.unit)} new · ${price(budget.total)} annual<br>
+                        ${budget.left<0?price(-budget.left)+' over limit':price(budget.left)+' budget left'}<br>
+                        ${budget.low<0?'Cash gap '+price(-budget.low):'Funded by departure'} · ${price(budget.need)}/month needed</p>
+                        <button onclick="applyScenario(${i})"  ${active?'disabled':''}>${active?'Applied':current.length?'Replace plan':'Apply plan'}</button>
                         <details><summary>Review all dates</summary><ul>${plan.map(describeBreak).join('')}</ul></details></article>`;
                 }).join('')+'</div>';
         }
@@ -2509,6 +2701,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
         }
 
         function switchTab(tabName) {
+            if(tabName==='fund') renderFund();
             if(tabName==='optimise') comparePlans();
             if(tabName==='finder') renderFinder();
             byId('settings').open = false;
@@ -2518,7 +2711,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':tabName));
+                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':tabName==='fund'?'board':tabName==='fund'?'board':tabName));
                 if (btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':tabName)) btn.setAttribute('aria-current','page');
                 else btn.removeAttribute('aria-current');
             });

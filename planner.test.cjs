@@ -16,7 +16,7 @@ const classes = () => {
 const document = {
     body:{classList:classes()},
     querySelectorAll: selector => selector === '.tab-view'
-        ? ['home','calendar','planner','board','vault','optimise','finder'].map(tab=>document.getElementById('view-'+tab)) : [],
+        ? ['home','calendar','planner','board','vault','optimise','finder','fund'].map(tab=>document.getElementById('view-'+tab)) : [],
     getElementById(id) {
         if (!elements.has(id)) elements.set(id, {
             addEventListener(){},classList:classes(), style:{}, value:''
@@ -187,6 +187,52 @@ vm.runInContext(`(async () => {
     byId('return-date').value='2027-02-30';
     renderFinder();
     assert.equal(tripRange,null);
+    const profile={limit:100000,monthly:10000,opening:0,unit:10000,enabled:true};
+    const future=[{id:'feb',date:'2027-02-15',cost:18000}];
+    assert.equal(availableBreaks(profile,future)[0],0);
+    assert.equal(availableBreaks(profile,future)[2],1);
+    const gapModel=project(profile,[...future,{id:'jan',date:'2027-01-02',cost:12000}]);
+    assert.equal(gapModel.need,15000);
+    assert.equal(gapModel.low,-10000);
+    assert.equal(gapModel.departures.jan,-2000);
+    assert.equal(gapModel.flows[11].balance,90000);
+    assert.equal(gapModel.left,70000);
+    const cheap=evaluatePlace(hampi,january,40000,'Any','Economy');
+    assert.equal(cheap.budget,17000);
+    assert.equal(evaluatePlace(hampi,january,40000,'Any','Premium').budget,27200);
+    const activeTrip=state.customTrips[0];
+    const oldCost=ledgerFor(activeTrip).forecast;
+    const costs=getTripCustom(activeTrip);
+    costs.actual=[0,5000,null,null,null,null];
+    assert.equal(ledgerFor(activeTrip).spent,5000);
+    assert.equal(ledgerFor(activeTrip).forecast,oldCost-costs.estimate[0]-costs.estimate[1]+5000);
+    state.fund=profile;
+    saveState();
+    assert.deepEqual(loadPlan().custom[activeTrip.id].actual,costs.actual);
+    assert.deepEqual(loadPlan().fund,profile);
+    assert.throws(()=>validate({...state,fund:{...profile,unit:0}}));
+    assert.throws(()=>validate({...state,custom:{[activeTrip.id]:{...costs,actual:[-1]}}}));
+    switchTab('fund');
+    assert.equal(byId('cashflow').innerHTML.match(/<tr>/g).length,12);
+    for(const mode of [0,1,2]){
+        const policy={...config,capacity:availableBreaks(profile,future)};
+        const selection=bestBreaks(windows,policy,mode);
+        assert(selection.length>0);
+        const projection=project(profile,[...future,...selection.map(w=>({date:yearDates[w.start],cost:profile.unit}))]);
+        assert(projection.left>=0 && projection.low>=0);
+        assert.equal(bestBreaks(windows,{...config,capacity:Array(12).fill(0)},mode).length,0);
+        const single=bestBreaks(windows,{...config,capacity:Array(12).fill(1)},mode);
+        assert.equal(single.length,1);
+        assert.equal(single[0].days,mode===1?3:10);
+    }
+    state=validate({version:3,selected:[],customTrips:[],manual:[],custom:{},ptoAllowance:18});
+    state.fund.enabled=true;
+    byId('opt-reserve').value='3';
+    byId('opt-floating').value='2';
+    switchTab('optimise');
+    assert.equal(scenarios.length,3);
+    assert(scenarios.every(plan=>plan.length<=10));
+    assert(byId('comparisons').innerHTML.includes('Funded by departure'));
     state=original;
     localStorage.setItem(KEY,'broken');
     assert.equal(loadPlan().selected.length,0);
