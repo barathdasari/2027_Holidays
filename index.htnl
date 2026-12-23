@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 TS Leave & Trip Planner — Hyderabad Edition</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Fredoka (500, 600 — friendly, balanced) & PT Sans (400, 700 — crisp body & tabular numerals) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['"Fredoka"', 'sans-serif'],
+                        body: ['"PT Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: '#FAF9F6',
+                        surface: '#FFFFFF',
+                        line: '#E7E5E0',
+                        ink: '#2C2E33',
+                        muted: '#6E7278',
+                        sage: '#4F7966',
+                        'sage-soft': '#EDF3F0',
+                        coral: '#D96B52',
+                        'coral-soft': '#FBF0EC',
+                        amber: '#D49A3A',
+                        'amber-soft': '#FBF5E8',
+                        slate: '#5A7D9A',
+                        'slate-soft': '#EEF3F7',
+                        lavender: '#7C6B9E',
+                        'lavender-soft': '#F2EFF7',
+                    },
+                    boxShadow: {
+                        soft: '0 2px 10px rgba(44, 46, 51, 0.04)',
+                        card: '0 4px 16px rgba(44, 46, 51, 0.05)',
+                        hover: '0 10px 26px rgba(44, 46, 51, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #2C2E33;
+            font-family: 'PT Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            /* Seamless Passport Stamp & Travel Doodle Wallpaper (SVG pattern) */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%232C2E33' stroke-opacity='0.065' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(55,55) rotate(-14)'%3E%3Crect x='-44' y='-22' width='88' height='44' rx='8'/%3E%3Crect x='-39' y='-17' width='78' height='34' rx='5' stroke-dasharray='4 3'/%3E%3Ctext x='0' y='-2' text-anchor='middle' font-family='sans-serif' font-size='10' font-weight='bold' fill='%232C2E33' fill-opacity='0.07' stroke='none'%3EHYDERABAD%3C/text%3E%3Ctext x='0' y='10' text-anchor='middle' font-family='sans-serif' font-size='7' fill='%232C2E33' fill-opacity='0.06' stroke='none'%3EDEPARTURE · 2027%3C/text%3E%3C/g%3E%3Cg transform='translate(205,48) rotate(12)'%3E%3Ccircle cx='0' cy='0' r='28'/%3E%3Ccircle cx='0' cy='0' r='22' stroke-dasharray='3 2'/%3E%3Ctext x='0' y='-3' text-anchor='middle' font-family='sans-serif' font-size='8' font-weight='bold' fill='%232C2E33' fill-opacity='0.07' stroke='none'%3EGOA%3C/text%3E%3Ctext x='0' y='7' text-anchor='middle' font-family='sans-serif' font-size='6' fill='%232C2E33' fill-opacity='0.06' stroke='none'%3EARRIVAL%3C/text%3E%3C/g%3E%3Cg transform='translate(310,70) rotate(30)'%3E%3Cpath d='M0 -18 L4 -4 L18 4 L18 8 L4 3 L4 12 L9 15 L9 18 L0 15 L-9 18 L-9 15 L-4 12 L-4 3 L-18 8 L-18 4 L-4 -4 Z'/%3E%3C/g%3E%3Cg transform='translate(145,145) rotate(-8)'%3E%3Cellipse cx='0' cy='0' rx='46' ry='22'/%3E%3Cellipse cx='0' cy='0' rx='40' ry='17'/%3E%3Ctext x='0' y='-2' text-anchor='middle' font-family='sans-serif' font-size='10' font-weight='bold' fill='%232C2E33' fill-opacity='0.07' stroke='none'%3EVIETNAM%3C/text%3E%3Ctext x='0' y='9' text-anchor='middle' font-family='sans-serif' font-size='6.5' fill='%232C2E33' fill-opacity='0.06' stroke='none'%3EIMMIGRATION · 2027%3C/text%3E%3C/g%3E%3Cg transform='translate(45,180) rotate(-10)'%3E%3Crect x='-14' y='-12' width='28' height='32' rx='5'/%3E%3Cpath d='M-6 -12 V-18 H6 V-12 M-14 -2 H14 M-14 8 H14'/%3E%3C/g%3E%3Cg transform='translate(285,175) rotate(10)'%3E%3Cpolygon points='-38,-14 0,-24 38,-14 38,14 0,24 -38,14'/%3E%3Ctext x='0' y='-2' text-anchor='middle' font-family='sans-serif' font-size='9' font-weight='bold' fill='%232C2E33' fill-opacity='0.07' stroke='none'%3EKYOTO%3C/text%3E%3Ctext x='0' y='9' text-anchor='middle' font-family='sans-serif' font-size='6' fill='%232C2E33' fill-opacity='0.06' stroke='none'%3EJAPAN · AIR%3C/text%3E%3C/g%3E%3Cg transform='translate(70,295) rotate(15)'%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Cpath d='M-26 0 H26 M0 -26 V26'/%3E%3Cellipse cx='0' cy='0' rx='12' ry='26'/%3E%3C/g%3E%3Cg transform='translate(200,265) rotate(-12)'%3E%3Crect x='-40' y='-18' width='80' height='36' rx='6' stroke-dasharray='5 3'/%3E%3Ctext x='0' y='-1' text-anchor='middle' font-family='sans-serif' font-size='8' font-weight='bold' fill='%232C2E33' fill-opacity='0.07' stroke='none'%3EBALI · PASS%3C/text%3E%3Ctext x='0' y='10' text-anchor='middle' font-family='sans-serif' font-size='6' fill='%232C2E33' fill-opacity='0.06' stroke='none'%3ETRAVEL STAMP%3C/text%3E%3C/g%3E%3Cg transform='translate(310,295) rotate(-25)'%3E%3Crect x='-24' y='-12' width='48' height='24' rx='3'/%3E%3Cline x1='-10' y1='-12' x2='-10' y2='12' stroke-dasharray='3 2'/%3E%3Ctext x='7' y='3' text-anchor='middle' font-family='sans-serif' font-size='7' font-weight='bold' fill='%232C2E33' fill-opacity='0.06' stroke='none'%3EBOARD%3C/text%3E%3C/g%3E%3Cg transform='translate(145,325) rotate(18)'%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Cpath d='M-14 0 L14 0 M0 -14 L0 14'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-size: 360px 360px;
+            background-attachment: fixed;
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Gentle Card Lift */
+        .trip-card {
+            border: 1px solid #E7E5E0;
+            border-radius: 18px;
+            background: #FFFFFF;
+            box-shadow: 0 4px 16px rgba(44, 46, 51, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .trip-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(44, 46, 51, 0.07);
+        }
+        .trip-card.in-plan {
+            border-color: #4F7966;
+            box-shadow: 0 6px 20px rgba(79, 121, 102, 0.12);
+        }
+
+        /* Clean Smooth Toggle Switch */
+        .toggle-track {
+            width: 38px;
+            height: 22px;
+            border-radius: 999px;
+            background-color: #E2E0DA;
+            position: relative;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+        .toggle-track::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background-color: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+            transition: transform 0.2s ease;
+        }
+        .toggle-btn.active .toggle-track {
+            background-color: #4F7966;
+        }
+        .toggle-btn.active .toggle-track::after {
+            transform: translateX(16px);
+        }
+
+        /* Navigation Tab Underline */
+        .nav-tab {
+            position: relative;
+            transition: color 0.18s ease, background-color 0.18s ease;
+        }
+        .nav-tab.active {
+            color: #4F7966;
+            background-color: #EDF3F0;
+        }
+
+        /* Calendar Hover Tooltip */
+        .cal-day {
+            position: relative;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .cal-day.clickable:hover {
+            transform: scale(1.08);
+            z-index: 15;
+        }
+        .cal-day:hover .cal-tip {
+            opacity: 1;
+            transform: translate(-50%, -6px);
+            pointer-events: auto;
+        }
+        .cal-tip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translate(-50%, 0);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.15s ease;
+            z-index: 40;
+            white-space: nowrap;
+        }
+
+        /* Planned trip subtle bottom dot */
+        .planned-dot {
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 999px;
+            background-color: #D96B52;
+        }
+
+        /* Month Highlight Pulse (from Holiday Vault jump) */
+        @keyframes monthPulse {
+            0% { box-shadow: 0 0 0 0 rgba(79, 121, 102, 0.45); border-color: #4F7966; }
+            70% { box-shadow: 0 0 0 8px rgba(79, 121, 102, 0); border-color: #4F7966; }
+            100% { box-shadow: 0 0 0 0 rgba(79, 121, 102, 0); border-color: #E7E5E0; }
+        }
+        .month-highlight {
+            animation: monthPulse 1.6s ease-out;
+        }
+
+        /* Contextual Trip Suggestion Drawer */
+        #suggestion-drawer {
+            transform: translateX(105%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #suggestion-drawer.open {
+            transform: translateX(0);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Sticky Header & Compact Summary Bar -->
+    <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-line">
+        <div class="w-full px-4 sm:px-6 lg:px-8">
+            <!-- Top Row: Brand + Live Counters -->
+            <div class="py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sage-soft border border-sage/25 flex items-center justify-center text-sage shrink-0">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-heading font-semibold text-xl sm:text-2xl text-ink leading-tight">
+                                2027 TS Leave & Trip Planner
+                            </h1>
+                            <span class="font-heading font-medium text-[11px] bg-sage-soft text-sage px-2.5 py-0.5 rounded-full border border-sage/20">
+                                Hyderabad · TS
+                            </span>
+                        </div>
+                        <p class="text-xs text-muted mt-0.5">
+                            10 Fixed Holidays + 2 Floating Holidays · Nothing pre-locked — toggle on only the trips you want.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Summary Metrics (Starts at 0) -->
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                    <div class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2">
+                        <i data-lucide="briefcase" class="w-4 h-4 text-slate shrink-0"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">PTO Used</div>
+                            <div class="font-heading font-semibold text-sm tabular flex items-center gap-1">
+                                <span id="stat-pto">0</span>
+                                <span class="text-muted font-normal">/</span>
+                                <input id="pto-allowance-input" type="number" min="1" max="60" value="18" title="Edit your annual PTO allowance"
+                                    class="w-9 bg-canvas border border-line rounded px-1 text-center text-xs font-semibold tabular focus:outline-none focus:border-sage">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="fl-pill" class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2 transition-colors">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-lavender shrink-0"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">Floating (FL)</div>
+                            <div class="font-heading font-semibold text-sm tabular">
+                                <span id="stat-fl">0</span> <span class="text-muted font-normal">/ 2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2">
+                        <i data-lucide="sun" class="w-4 h-4 text-amber shrink-0"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">Days Off</div>
+                            <div class="font-heading font-semibold text-sm tabular flex items-center gap-1">
+                                <span id="stat-days-off">0</span>
+                                <span class="text-[10px] text-muted font-body font-normal" title="5 built-in 3-day weekends (15 baseline days off) available with 0 PTO">selected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2">
+                        <i data-lucide="luggage" class="w-4 h-4 text-coral shrink-0"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">Trips Planned</div>
+                            <div class="font-heading font-semibold text-sm tabular" id="stat-trips">0</div>
+                        </div>
+                    </div>
+
+                    <button onclick="resetAllSelections()" title="Reset all PTO, FL, and planned trips"
+                        class="bg-surface hover:bg-coral-soft text-muted hover:text-coral border border-line hover:border-coral/35 rounded-xl px-3 py-2 shadow-soft font-heading font-medium text-xs flex items-center gap-1.5 cursor-pointer transition-colors col-span-2 sm:col-span-1 justify-center">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset All
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Clean Interactive Tabs (12-Month Calendar is Default) -->
+            <nav id="main-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+                <button data-tab="calendar" class="nav-tab active font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i> 12-Month Calendar
+                </button>
+                <button data-tab="planner" class="nav-tab font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
+                    <i data-lucide="compass" class="w-4 h-4"></i> Suggested Trips
+                </button>
+                <button data-tab="board" class="nav-tab font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i> My Trip Board
+                    <span id="board-badge" class="bg-line text-ink text-[11px] font-semibold px-1.5 py-0.2 rounded-full tabular">0</span>
+                </button>
+                <button data-tab="vault" class="nav-tab font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> Holiday Vault
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="w-full px-4 sm:px-6 lg:px-8 py-6 flex-grow">
+
+        <!-- Soft FL Quota Notice (Shown only if > 2 FL selected) -->
+        <div id="fl-warning" class="hidden mb-5 bg-coral-soft border border-coral/35 text-coral rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm font-bold">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span>You have selected more than 2 Floating Holidays (FL). Toggle one off on the calendar to stay within your TS annual allowance.</span>
+        </div>
+
+        <!-- TAB 1 (DEFAULT): INTERACTIVE 12-MONTH CALENDAR -->
+        <section id="view-calendar" class="tab-view">
+            <div class="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-card">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">2027 Interactive Leave Calendar</h2>
+                        <p class="text-sm text-muted">Click any <strong>weekday</strong> to toggle PTO or any <strong>FL Option</strong> to bridge holidays. Trip suggestions pop up automatically.</p>
+                    </div>
+                    <!-- Clear Color Legend -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-heading font-medium">
+                        <span class="flex items-center gap-1.5 bg-sage-soft text-sage border border-sage/25 px-2.5 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-sage"></span> Fixed TS Holiday
+                        </span>
+                        <span class="flex items-center gap-1.5 bg-amber-soft text-amber border border-dashed border-amber/50 px-2.5 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-amber"></span> FL Option
+                        </span>
+                        <span class="flex items-center gap-1.5 bg-slate-soft text-slate border border-slate/35 px-2.5 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-slate"></span> Selected PTO
+                        </span>
+                        <span class="flex items-center gap-1.5 bg-coral-soft text-coral border border-coral/35 px-2.5 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-coral"></span> Planned Trip
+                        </span>
+                        <span class="flex items-center gap-1.5 bg-canvas text-muted border border-line px-2.5 py-1 rounded-full">
+                            Weekend
+                        </span>
+                    </div>
+                </div>
+                <div id="calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SUGGESTED TRIPS -->
+        <section id="view-planner" class="tab-view hidden">
+            <!-- Calm Toolbar: Filter Pills + Subtle Actions -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
+                <div id="filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button data-filter="all" class="filter-pill bg-ink text-white font-heading font-medium text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-ink whitespace-nowrap cursor-pointer transition-colors">
+                        All Suggestions
+                    </button>
+                    <button data-filter="zero" class="filter-pill bg-surface text-muted hover:text-ink font-heading font-medium text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-line whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-sage"></span> 0-Leave Weekends
+                    </button>
+                    <button data-filter="quick" class="filter-pill bg-surface text-muted hover:text-ink font-heading font-medium text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-line whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-slate"></span> 1-Day Hacks
+                    </button>
+                    <button data-filter="extended" class="filter-pill bg-surface text-muted hover:text-ink font-heading font-medium text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-line whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-coral"></span> 5–9 Day Breaks
+                    </button>
+                    <button data-filter="fl" class="filter-pill bg-surface text-muted hover:text-ink font-heading font-medium text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-line whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-lavender"></span> FL Combos
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="toggle-selected-only" onclick="toggleSelectedOnly()" class="bg-surface hover:bg-sage-soft text-muted hover:text-sage border border-line font-heading font-medium text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors">
+                        <i data-lucide="filter" class="w-3.5 h-3.5"></i> <span id="selected-only-label">Show All</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Balanced Baseline Note -->
+            <div class="mb-5 bg-sage-soft/70 border border-sage/20 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink">
+                <span class="flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-sage shrink-0"></i>
+                    <span>Baseline: You already have <strong>5 built-in 3-day weekends (15 days off)</strong> with 0 PTO. Toggle any suggestion below to add it to your plan & auto-select its dates on the calendar.</span>
+                </span>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="trip-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- TAB 3: MY TRIP BOARD -->
+        <section id="view-board" class="tab-view hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">My Trip Board</h2>
+                    <p class="text-sm text-muted">Manage budgets in ₹, custom notes, and packing checklists for your chosen trips.</p>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="bg-surface border border-line rounded-xl px-3.5 py-2 shadow-soft">
+                        <span class="text-[10px] uppercase tracking-wide text-muted font-bold block leading-none">Est. Total Budget</span>
+                        <span id="board-total-budget" class="font-heading font-semibold text-base text-ink tabular">₹0</span>
+                    </div>
+                    <button onclick="exportItinerary()" class="bg-sage hover:bg-sage/90 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-soft flex items-center gap-2 cursor-pointer transition-colors">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Copy Itinerary
+                    </button>
+                </div>
+            </div>
+
+            <div id="board-content" class="space-y-4">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- TAB 4: HOLIDAY VAULT -->
+        <section id="view-vault" class="tab-view hidden">
+            <div class="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">2027 TS Holiday Vault</h2>
+                        <p class="text-sm text-muted">Official 10 Fixed Telangana holidays + 4 popular Floating Holiday options.</p>
+                    </div>
+                    <div class="relative w-full sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="vault-search" type="text" placeholder="Search holiday or month..."
+                            class="w-full pl-9 pr-3.5 py-2 bg-canvas border border-line rounded-xl text-sm focus:outline-none focus:border-sage">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-line text-[11px] font-heading font-medium uppercase tracking-wider text-muted">
+                                <th class="py-3 px-3">Type</th>
+                                <th class="py-3 px-3">Holiday</th>
+                                <th class="py-3 px-3">Date & Day</th>
+                                <th class="py-3 px-3">Suggested Pairing</th>
+                                <th class="py-3 px-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vault-tbody" class="divide-y divide-line/70 text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Calm Details & Notes Modal -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/35 backdrop-blur-[2px]">
+        <div class="bg-surface border border-line rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-hover relative">
+            <div class="relative h-44 w-full overflow-hidden rounded-t-2xl bg-sage-soft" id="modal-img-wrap">
+                <img id="modal-img" src="" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover">
+                <button onclick="closeModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface/95 border border-line flex items-center justify-center text-ink hover:bg-canvas cursor-pointer shadow-soft">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <span id="modal-badge" class="font-heading font-medium text-[11px] px-2.5 py-1 rounded-full border absolute bottom-3 left-3 shadow-soft"></span>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+                <div>
+                    <h3 id="modal-title" class="font-heading font-semibold text-xl text-ink leading-snug"></h3>
+                    <p id="modal-dates" class="text-sm text-muted tabular mt-0.5"></p>
+                </div>
+
+                <!-- Suggested Highlights -->
+                <div class="bg-canvas border border-line rounded-xl p-3.5">
+                    <div class="text-[11px] font-heading font-medium uppercase tracking-wide text-muted mb-1 flex items-center gap-1.5">
+                        <i data-lucide="map" class="w-3.5 h-3.5 text-sage"></i> Suggested Itinerary Highlights
+                    </div>
+                    <p id="modal-highlights" class="text-sm text-ink leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-heading font-medium uppercase tracking-wide text-muted block mb-1">Destination</label>
+                        <input id="modal-dest-input" type="text" class="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-sage">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-heading font-medium uppercase tracking-wide text-muted block mb-1">Est. Budget (₹)</label>
+                        <input id="modal-budget-input" type="number" step="500" min="0" class="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-sm tabular focus:outline-none focus:border-sage">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[11px] font-heading font-medium uppercase tracking-wide text-muted block mb-1">Personal Notes (Flights / Stays)</label>
+                    <textarea id="modal-notes-input" rows="2" placeholder="e.g., Check HYD → GOI early morning flights, book homestay..."
+                        class="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-sage"></textarea>
+                </div>
+
+                <!-- Mini Packing Checklist -->
+                <div>
+                    <div class="text-[11px] font-heading font-medium uppercase tracking-wide text-muted mb-2 flex items-center gap-1.5">
+                        <i data-lucide="check-square" class="w-3.5 h-3.5 text-amber"></i> Packing Checklist
+                    </div>
+                    <div id="modal-packing" class="grid grid-cols-2 gap-2 mb-2"></div>
+                    <div class="flex gap-2">
+                        <input id="modal-new-pack" type="text" placeholder="Add packing item..."
+                            class="flex-1 bg-canvas border border-line rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-sage">
+                        <button onclick="addPackItemFromModal()" class="bg-sage-soft text-sage border border-sage/25 font-heading font-medium text-xs px-3 py-1.5 rounded-lg cursor-pointer hover:bg-sage hover:text-white transition-colors">
+                            Add
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-line">
+                    <button id="modal-toggle-btn" onclick="toggleTripFromModal()" class="flex-1 font-heading font-medium text-sm py-2.5 rounded-xl border flex items-center justify-center gap-2 cursor-pointer transition-colors"></button>
+                    <button onclick="saveModalDetails()" class="bg-ink hover:bg-ink/90 text-white font-heading font-medium text-sm px-5 py-2.5 rounded-xl cursor-pointer transition-colors">
+                        Save Notes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contextual Slide-In Trip Suggestion Drawer (Opens on Calendar Click) -->
+    <div id="drawer-backdrop" onclick="closeSuggestionDrawer()" class="fixed inset-0 z-40 hidden bg-ink/20 backdrop-blur-[1px]"></div>
+    <aside id="suggestion-drawer" class="fixed top-0 right-0 z-50 h-full w-full sm:w-[400px] bg-surface border-l border-line shadow-hover flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-5 py-4 border-b border-line bg-canvas/80 flex items-start justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-1.5 text-[11px] font-heading font-medium uppercase tracking-wider text-sage">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Bridged Break Window
+                </div>
+                <h3 id="drawer-range" class="font-heading font-semibold text-lg text-ink leading-snug mt-0.5 tabular">—</h3>
+                <p id="drawer-breakdown" class="text-xs text-muted mt-0.5 tabular">—</p>
+            </div>
+            <button onclick="closeSuggestionDrawer()" class="w-8 h-8 rounded-full bg-surface border border-line flex items-center justify-center text-muted hover:text-ink cursor-pointer shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Scroll Body -->
+        <div class="p-5 overflow-y-auto flex-grow space-y-4">
+            <!-- Smart Nudge Box (if adding 1 more adjacent day extends the break) -->
+            <div id="drawer-nudge" class="hidden bg-amber-soft border border-amber/35 rounded-xl p-3.5">
+                <div class="flex items-start gap-2.5">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber shrink-0 mt-0.5"></i>
+                    <div class="flex-grow">
+                        <div class="text-xs font-heading font-semibold text-ink">Smart Nudge</div>
+                        <p id="drawer-nudge-text" class="text-xs text-ink/85 mt-0.5 leading-relaxed"></p>
+                        <button id="drawer-nudge-btn" class="mt-2 bg-amber hover:bg-amber/90 text-white font-heading font-medium text-xs px-3 py-1.5 rounded-lg cursor-pointer transition-colors"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Season & Duration Matched Suggestions -->
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-[11px] font-heading font-medium uppercase tracking-wider text-muted">Matched Trips from Hyderabad</span>
+                    <span id="drawer-season-badge" class="text-[11px] font-heading font-medium bg-sage-soft text-sage px-2 py-0.5 rounded-full border border-sage/20"></span>
+                </div>
+                <div id="drawer-suggestions" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Subtle Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-ink text-white font-heading font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-hover flex items-center gap-2">
+        <i data-lucide="check" class="w-4 h-4 text-emerald-300"></i>
+        <span id="toast-msg">Saved</span>
+    </div>
+
+    <footer class="border-t border-line bg-surface/80 backdrop-blur-sm mt-10">
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+            <span>2027 Telangana (TS) Leave & Trip Planner · Hyderabad Edition</span>
+            <span>All selections, budgets, and notes auto-save locally in your browser.</span>
+        </div>
+    </footer>
+
+    <script>
+        const DEFAULT_PACKING = ['ID / Passport', 'Chargers & Powerbank', 'Medicines', 'Tickets & Stays'];
+
+        // Curated 2027 TS Trip Suggestions (ALL start OFF / unselected)
+        const TRIPS = [
+            {
+                id: 'jan-ny',
+                category: 'zero',
+                badge: '0-Leave Weekend',
+                badgeCls: 'bg-sage-soft text-sage border-sage/25',
+                holiday: 'New Year (Fri, Jan 1)',
+                dateRange: 'Jan 1 – Jan 3, 2027',
+                daysOff: 3,
+                pto: 0,
+                fl: 0,
+                startDate: '2027-01-01',
+                endDate: '2027-01-03',
+                destination: 'Hampi / Warangal',
+                budget: 8500,
+                idea: 'Easy 3-day heritage road trip from Hyderabad with zero PTO.',
+                highlights: 'Day 1: Drive to Hampi & sunset at Matanga Hill. Day 2: Virupaksha Temple & coracle ride. Day 3: Morning cafe & drive back.',
+                img: 'https://images.unsplash.com/photo-1600100397608-e4b8c308037a?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EDF3F0 0%, #D9E5DF 100%)'
+            },
+            {
+                id: 'jan-sankranti',
+                category: 'zero',
+                badge: '0-Leave Weekend',
+                badgeCls: 'bg-sage-soft text-sage border-sage/25',
+                holiday: 'Sankranti / Pongal (Fri, Jan 15)',
+                dateRange: 'Jan 15 – Jan 17, 2027',
+                daysOff: 3,
+                pto: 0,
+                fl: 0,
+                startDate: '2027-01-15',
+                endDate: '2027-01-17',
+                destination: 'Ananthagiri Hills / Bidar',
+                budget: 6000,
+                idea: 'Built-in festive weekend — ideal for family time or a calm forest drive.',
+                highlights: 'Day 1: Scenic drive to Ananthagiri coffee trails. Day 2: Kayaking at Kotepally Reservoir & Bidar fort detour. Day 3: Relaxed brunch & return.',
+                img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EEF3F7 0%, #DDE8F0 100%)'
+            },
+            {
+                id: 'jan-republic',
+                category: 'quick',
+                badge: '1-Day Hack',
+                badgeCls: 'bg-slate-soft text-slate border-slate/25',
+                holiday: 'Republic Day (Tue, Jan 26)',
+                dateRange: 'Jan 23 – Jan 26, 2027',
+                daysOff: 4,
+                pto: 1,
+                fl: 0,
+                startDate: '2027-01-23',
+                endDate: '2027-01-26',
+                destination: 'Goa / Coorg',
+                budget: 18000,
+                idea: 'Take Mon Jan 25 off for 4 pleasant winter beach or coffee-estate days.',
+                highlights: 'Direct HYD → GOI flight on Saturday morning. Spend 4 relaxed days between Assagao cafes, South Goa beaches, and sunset viewpoints.',
+                img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EEF3F7 0%, #FBF5E8 100%)'
+            },
+            {
+                id: 'mar-ramzan',
+                category: 'extended',
+                badge: '9-Day Break',
+                badgeCls: 'bg-coral-soft text-coral border-coral/25',
+                holiday: 'Ramzan (Wed, Mar 10)',
+                dateRange: 'Mar 6 – Mar 14, 2027',
+                daysOff: 9,
+                pto: 4,
+                fl: 0,
+                startDate: '2027-03-06',
+                endDate: '2027-03-14',
+                destination: 'Rajasthan / Vietnam',
+                budget: 45000,
+                idea: 'Take Mar 8–9 & 11–12 off (4 PTO) for a full 9-day spring vacation.',
+                highlights: 'Spring sweet spot before summer heat. Loop through Jaipur–Jodhpur–Udaipur or fly direct to Ho Chi Minh City / Da Nang.',
+                img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #FBF0EC 0%, #FBF5E8 100%)'
+            },
+            {
+                id: 'mar-holi-fl',
+                category: 'fl',
+                badge: 'FL Combo',
+                badgeCls: 'bg-lavender-soft text-lavender border-lavender/25',
+                holiday: 'Holi (FL) + Good Friday',
+                dateRange: 'Mar 20 – Mar 28, 2027',
+                daysOff: 9,
+                pto: 3,
+                fl: 1,
+                startDate: '2027-03-20',
+                endDate: '2027-03-28',
+                destination: 'Meghalaya / Sri Lanka',
+                budget: 42000,
+                idea: 'Use 1 FL on Mon Mar 22 + 3 PTO (Mar 23–25) to bridge to Good Friday.',
+                highlights: 'Shillong, Dawki clear river & Cherrapunji root bridges — or a coastal loop through Colombo, Galle & Mirissa.',
+                img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #F2EFF7 0%, #EEF3F7 100%)'
+            },
+            {
+                id: 'mar-good-friday',
+                category: 'zero',
+                badge: '0-Leave Weekend',
+                badgeCls: 'bg-sage-soft text-sage border-sage/25',
+                holiday: 'Good Friday (Fri, Mar 26)',
+                dateRange: 'Mar 26 – Mar 28, 2027',
+                daysOff: 3,
+                pto: 0,
+                fl: 0,
+                startDate: '2027-03-26',
+                endDate: '2027-03-28',
+                destination: 'Ooty / Coonoor',
+                budget: 14000,
+                idea: 'Built-in 3-day weekend in the Nilgiris before peak summer.',
+                highlights: 'Toy train ride to Coonoor, tea-estate stays, botanical gardens, and cool mountain evenings.',
+                img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EDF3F0 0%, #FBF5E8 100%)'
+            },
+            {
+                id: 'apr-ugadi',
+                category: 'extended',
+                badge: '9-Day Break',
+                badgeCls: 'bg-coral-soft text-coral border-coral/25',
+                holiday: 'Ugadi (Wed, Apr 7)',
+                dateRange: 'Apr 3 – Apr 11, 2027',
+                daysOff: 9,
+                pto: 4,
+                fl: 0,
+                startDate: '2027-04-03',
+                endDate: '2027-04-11',
+                destination: 'Varkala / Kodaikanal',
+                budget: 28000,
+                idea: 'Take Apr 5–6 & 8–9 off for 9 days (or just 2 PTO for a 5-day break).',
+                highlights: 'Cliffside sunsets and surf cafes in Varkala, paired with a tranquil night on the Alleppey backwaters.',
+                img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #FBF5E8 0%, #EDF3F0 100%)'
+            },
+            {
+                id: 'may-bakrid',
+                category: 'zero',
+                badge: '0-Leave Weekend',
+                badgeCls: 'bg-sage-soft text-sage border-sage/25',
+                holiday: 'Bakrid (Mon, May 17)',
+                dateRange: 'May 15 – May 17, 2027',
+                daysOff: 3,
+                pto: 0,
+                fl: 0,
+                startDate: '2027-05-15',
+                endDate: '2027-05-17',
+                destination: 'Araku Valley',
+                budget: 10000,
+                idea: 'Built-in Monday off — ideal for a breezy valley escape.',
+                highlights: 'Vistadome train from Visakhapatnam to Araku, Borra Caves, coffee museum, and misty hilltop views.',
+                img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EDF3F0 0%, #EEF3F7 100%)'
+            },
+            {
+                id: 'may-bakrid-fl',
+                category: 'fl',
+                badge: 'FL Combo',
+                badgeCls: 'bg-lavender-soft text-lavender border-lavender/25',
+                holiday: 'Bakrid + Buddha Pournima (FL)',
+                dateRange: 'May 15 – May 23, 2027',
+                daysOff: 9,
+                pto: 3,
+                fl: 1,
+                startDate: '2027-05-15',
+                endDate: '2027-05-23',
+                destination: 'Ladakh / Bali',
+                budget: 55000,
+                idea: 'Pair Bakrid with 1 FL on Thu May 20 + 3 PTO for a 9-day adventure.',
+                highlights: 'Great window for Leh–Nubra–Pangong as high passes open, or a relaxed villa retreat in Ubud & Uluwatu.',
+                img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #F2EFF7 0%, #FBF0EC 100%)'
+            },
+            {
+                id: 'may-tsday',
+                category: 'extended',
+                badge: '9-Day Break',
+                badgeCls: 'bg-coral-soft text-coral border-coral/25',
+                holiday: 'TS Formation Day (Wed, Jun 2)',
+                dateRange: 'May 29 – Jun 6, 2027',
+                daysOff: 9,
+                pto: 4,
+                fl: 0,
+                startDate: '2027-05-29',
+                endDate: '2027-06-06',
+                destination: 'Himachal / Kashmir',
+                budget: 38000,
+                idea: 'Beat Hyderabad heat! Take May 31–Jun 1 & Jun 3–4 off for 9 cool days.',
+                highlights: 'Explore Bir Billing, Kasol & Jibhi — or unwind in Pahalgam & Gulmarg with snow-capped views.',
+                img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EEF3F7 0%, #EDF3F0 100%)'
+            },
+            {
+                id: 'jun-muharram-fl',
+                category: 'fl',
+                badge: 'FL Option',
+                badgeCls: 'bg-lavender-soft text-lavender border-lavender/25',
+                holiday: 'Muharram (Wed, Jun 16 · FL)',
+                dateRange: 'Jun 12 – Jun 16, 2027',
+                daysOff: 5,
+                pto: 2,
+                fl: 1,
+                startDate: '2027-06-12',
+                endDate: '2027-06-16',
+                destination: 'Pondicherry / Mahabalipuram',
+                budget: 15000,
+                idea: 'Use 1 FL on Wed Jun 16 + 2 PTO (Jun 14–15) for a 5-day coastal break.',
+                highlights: 'French Quarter cycling, Auroville cafes, and serene morning walks along Promenade Beach.',
+                img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #F2EFF7 0%, #FBF5E8 100%)'
+            },
+            {
+                id: 'aug-astami',
+                category: 'quick',
+                badge: '1-Day Hack',
+                badgeCls: 'bg-slate-soft text-slate border-slate/25',
+                holiday: 'Sri Krishna Astami (Thu, Aug 26)',
+                dateRange: 'Aug 26 – Aug 29, 2027',
+                daysOff: 4,
+                pto: 1,
+                fl: 0,
+                startDate: '2027-08-26',
+                endDate: '2027-08-29',
+                destination: 'Wayanad / Lonavala',
+                budget: 16000,
+                idea: 'Take Fri Aug 27 off for 4 lush green monsoon days.',
+                highlights: 'Banasura Sagar dam, Edakkal Caves, waterfall trails, and misty rainforest homestays.',
+                img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EEF3F7 0%, #EDF3F0 100%)'
+            },
+            {
+                id: 'oct-deepavali',
+                category: 'zero',
+                badge: '0-Leave Weekend',
+                badgeCls: 'bg-sage-soft text-sage border-sage/25',
+                holiday: 'Deepavali (Fri, Oct 29)',
+                dateRange: 'Oct 29 – Oct 31, 2027',
+                daysOff: 3,
+                pto: 0,
+                fl: 0,
+                startDate: '2027-10-29',
+                endDate: '2027-10-31',
+                destination: 'Mysore & Kabini',
+                budget: 15500,
+                idea: 'Built-in festive weekend — great for wildlife safaris or a quick beach trip.',
+                highlights: 'Backwater wildlife safari in Kabini paired with lit-up Mysore Palace and crisp autumn evenings.',
+                img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d4?auto=format&fit=crop&w=800&q=80',
+                fallbackGrad: 'linear-gradient(135deg, #EDF3F0 0%, #FBF5E8 100%)'
+            }
+        ];
+
+        // 2027 Official TS Holiday Vault (10 Fixed + 4 FL Options)
+        const HOLIDAY_VAULT = [
+            { type: 'Fixed', name: 'New Year', date: '2027-01-01', display: 'Fri, Jan 1, 2027', pairing: '3-Day Weekend (0 PTO)' },
+            { type: 'Fixed', name: 'Sankranti / Pongal', date: '2027-01-15', display: 'Fri, Jan 15, 2027', pairing: '3-Day Weekend (0 PTO)' },
+            { type: 'Fixed', name: 'Republic Day', date: '2027-01-26', display: 'Tue, Jan 26, 2027', pairing: 'Take Mon Jan 25 → 4 Days Off' },
+            { type: 'Fixed', name: 'Ramzan (Eid-ul-Fitr)', date: '2027-03-10', display: 'Wed, Mar 10, 2027', pairing: 'Take 2–4 PTO → 5–9 Days Off' },
+            { type: 'FL Option', name: 'Holi', date: '2027-03-22', display: 'Mon, Mar 22, 2027', pairing: 'Bridge to Good Friday → 9 Days Off' },
+            { type: 'Fixed', name: 'Good Friday', date: '2027-03-26', display: 'Fri, Mar 26, 2027', pairing: '3-Day Weekend (0 PTO)' },
+            { type: 'Fixed', name: 'Ugadi', date: '2027-04-07', display: 'Wed, Apr 7, 2027', pairing: 'Take 2–4 PTO → 5–9 Days Off' },
+            { type: 'Fixed', name: 'Bakrid', date: '2027-05-17', display: 'Mon, May 17, 2027', pairing: '3-Day Weekend (0 PTO)' },
+            { type: 'FL Option', name: 'Buddha Pournima', date: '2027-05-20', display: 'Thu, May 20, 2027', pairing: 'Pair with Bakrid → 9 Days Off' },
+            { type: 'Fixed', name: 'Telangana Formation Day', date: '2027-06-02', display: 'Wed, Jun 2, 2027', pairing: 'Take 2–4 PTO → 5–9 Days Off' },
+            { type: 'FL Option', name: 'Muharram', date: '2027-06-16', display: 'Wed, Jun 16, 2027', pairing: 'Take 2 PTO → 5 Days Off' },
+            { type: 'Fixed', name: 'Sri Krishna Astami', date: '2027-08-26', display: 'Thu, Aug 26, 2027', pairing: 'Take Fri Aug 27 → 4 Days Off' },
+            { type: 'FL Option', name: 'Ayutha Pooja', date: '2027-10-08', display: 'Fri, Oct 8, 2027', pairing: '3-Day Weekend (1 FL)' },
+            { type: 'Fixed', name: 'Deepavali', date: '2027-10-29', display: 'Fri, Oct 29, 2027', pairing: '3-Day Weekend (0 PTO)' }
+        ];
+
+        const FIXED_HOLIDAY_MAP = {};
+        const FL_HOLIDAY_MAP = {};
+        HOLIDAY_VAULT.forEach(h => {
+            if (h.type === 'Fixed') FIXED_HOLIDAY_MAP[h.date] = h.name;
+            else FL_HOLIDAY_MAP[h.date] = h.name;
+        });
+
+        // --- Dynamic Season & Duration Suggestion Pool (5 Domestic [S/N/E/W] + 3 International per bucket) ---
+        const DYNAMIC_DESTINATIONS = {
+            short: {
+                winter: [
+                    { destination: 'Hampi & Matanga Hill', region: 'South', vibe: 'Heritage Drive', budget: 8500, img: 'https://images.unsplash.com/photo-1600100397608-e4b8c308037a?auto=format&fit=crop&w=600&q=80', highlights: 'Sunrise at Matanga Hill, Virupaksha Temple, and relaxing riverside cafes.' },
+                    { destination: 'Warangal & Ramappa', region: 'South', vibe: 'Weekend Escape', budget: 5500, img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80', highlights: 'UNESCO Ramappa Temple, Laknavaram hanging bridge, and lakeside stays.' },
+                    { destination: 'Jaipur (Pink City)', region: 'North', vibe: 'Royal Heritage', budget: 18500, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Direct HYD→JAI flight: Amber Fort, Hawa Mahal, and rooftop winter dinners.' },
+                    { destination: 'Puri & Konark', region: 'East', vibe: 'Coastal Heritage', budget: 14500, img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=600&q=80', highlights: 'Konark Sun Temple, Golden Beach sunrise, and Chilika Lake boating.' },
+                    { destination: 'South Goa', region: 'West', vibe: 'Beach & Cafes', budget: 16000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Palolem & Agonda beaches, seafood shacks, and sunset kayaking.' },
+                    { destination: 'Colombo & Galle (Sri Lanka)', region: 'International', vibe: 'Short Haul Intl', budget: 34000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Galle Fort sunsets, coastal train ride, and quick hop from Hyderabad.' },
+                    { destination: 'Dubai (Quick Stop)', region: 'International', vibe: 'City & Desert', budget: 48000, img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80', highlights: 'Burj Khalifa views, evening desert safari, and pleasant winter weather.' },
+                    { destination: 'Bangkok (Weekend Blitz)', region: 'International', vibe: 'Food & Nightlife', budget: 36000, img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80', highlights: 'Grand Palace, Chao Phraya dinner cruise, and Chinatown street food.' }
+                ],
+                summer: [
+                    { destination: 'Ooty & Coonoor', region: 'South', vibe: 'Cool Hills', budget: 14000, img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=600&q=80', highlights: 'Nilgiri toy train, tea-estate stays, and misty viewpoints.' },
+                    { destination: 'Araku Valley', region: 'South', vibe: 'Hill Retreat', budget: 9500, img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80', highlights: 'Vistadome train ride, Borra Caves, and breezy coffee plantations.' },
+                    { destination: 'Rishikesh & Mussoorie', region: 'North', vibe: 'River & Hills', budget: 19500, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80', highlights: 'Morning rafting on the Ganga, cafe hopping, and cool mountain evenings.' },
+                    { destination: 'Gangtok / Darjeeling', region: 'East', vibe: 'Himalayan Tea', budget: 22000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Tiger Hill sunrise, toy train ride, and crisp mountain air.' },
+                    { destination: 'Mahabaleshwar', region: 'West', vibe: 'Plateau Escape', budget: 12500, img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80', highlights: 'Strawberry farms, Venna Lake boating, and cool valley viewpoints.' },
+                    { destination: 'Singapore (Short Break)', region: 'International', vibe: 'Urban & Gardens', budget: 52000, img: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=600&q=80', highlights: 'Gardens by the Bay, Sentosa Island, and hawker centre eats.' },
+                    { destination: 'Kuala Lumpur (Malaysia)', region: 'International', vibe: 'Easy Weekend Intl', budget: 32000, img: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=600&q=80', highlights: 'Petronas Towers, Batu Caves, and quick 3.5-hr direct flight.' },
+                    { destination: 'Paro (Bhutan)', region: 'International', vibe: 'Mountain Calm', budget: 44000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'Tiger’s Nest hike, peaceful valleys, and crisp spring sunshine.' }
+                ],
+                monsoon: [
+                    { destination: 'Ananthagiri & Kotepally', region: 'South', vibe: 'Lush Forest', budget: 4500, img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80', highlights: 'Rainy forest trails, kayaking at Kotepally Reservoir, and hot chai stops.' },
+                    { destination: 'Coorg (Monsoon Mist)', region: 'South', vibe: 'Coffee Estates', budget: 14500, img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=600&q=80', highlights: 'Abbey Falls at full flow, misty plantations, and fireplace homestays.' },
+                    { destination: 'Udaipur', region: 'North', vibe: 'Monsoon Lakes', budget: 18500, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Full shimmering lakes, Monsoon Palace clouds, and heritage havelis.' },
+                    { destination: 'Shillong (Meghalaya)', region: 'East', vibe: 'Waterfalls', budget: 23000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Elephant Falls, Laitlum Canyons, and cozy acoustic cafes.' },
+                    { destination: 'Lonavala & Pavana', region: 'West', vibe: 'Monsoon Drive', budget: 11000, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Waterfall hikes, foggy lake camping, and cozy valley resorts.' },
+                    { destination: 'Bali (South Coast Quickie)', region: 'International', vibe: 'Dry Season Beach', budget: 54000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'Best dry weather in August: Uluwatu cliffs, Seminyak cafes, and sunsets.' },
+                    { destination: 'Singapore (City Escape)', region: 'International', vibe: 'Urban Weekend', budget: 50000, img: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=600&q=80', highlights: 'Indoor Cloud Forest, Marina Bay light show, and easy direct flights.' },
+                    { destination: 'Baku (Azerbaijan)', region: 'International', vibe: 'Caspian Vibe', budget: 48000, img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80', highlights: 'Old City walks, Flame Towers, and Caspian Sea boulevard.' }
+                ],
+                festive: [
+                    { destination: 'Gandikota Canyon', region: 'South', vibe: 'Scenic Camp', budget: 7500, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Sunrise over the Pennar gorge, Belum Caves, and stargazing camps.' },
+                    { destination: 'Mysore & Kabini', region: 'South', vibe: 'Wildlife & Culture', budget: 15500, img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d4?auto=format&fit=crop&w=600&q=80', highlights: 'Backwater wildlife safari in Kabini paired with lit-up Mysore Palace.' },
+                    { destination: 'Varanasi & Ayodhya', region: 'North', vibe: 'Festive Ghats', budget: 17000, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Evening Ganga Aarti, sunrise boat ride, and vibrant festive lights.' },
+                    { destination: 'Sundarbans / Kolkata', region: 'East', vibe: 'Festive Culture', budget: 16500, img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=600&q=80', highlights: 'Heritage tram rides, festive sweets, and river cruises.' },
+                    { destination: 'Alibaug & Kashid', region: 'West', vibe: 'Beach Escape', budget: 14000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Ferry rides, clean beaches, and boutique coastal villas.' },
+                    { destination: 'Phuket (Thailand)', region: 'International', vibe: 'Island Hop', budget: 40000, img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80', highlights: 'Phi Phi day trip, Big Buddha sunset, and Old Town cafes.' },
+                    { destination: 'Dubai (Festive Season)', region: 'International', vibe: 'City & Desert', budget: 49000, img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80', highlights: 'Global Village opening, Miracle Garden, and crisp evenings.' },
+                    { destination: 'Muscat (Oman)', region: 'International', vibe: 'Wadis & Coast', budget: 44000, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Wadi Shab turquoise pools, Mutrah Souq, and serene beaches.' }
+                ]
+            },
+            medium: {
+                winter: [
+                    { destination: 'Goa (Assagao & South)', region: 'West', vibe: 'Beach & Cafes', budget: 18000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Direct HYD → GOI flight, boutique cafes, and sunset beaches.' },
+                    { destination: 'Coorg & Chikmagalur', region: 'South', vibe: 'Coffee Estates', budget: 17000, img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=600&q=80', highlights: 'Crisp winter mornings, Abbey Falls, and estate homestays.' },
+                    { destination: 'Jaipur & Pushkar', region: 'North', vibe: 'Desert Culture', budget: 22000, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Forts, Pushkar lake sunsets, and sunny winter bazaars.' },
+                    { destination: 'Kaziranga & Guwahati', region: 'East', vibe: 'Wildlife Safari', budget: 25000, img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d4?auto=format&fit=crop&w=600&q=80', highlights: 'One-horned rhino jeep safaris and Brahmaputra sunset cruise.' },
+                    { destination: 'Rann of Kutch', region: 'West', vibe: 'White Desert', budget: 24000, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Rann Utsav tent city, moonlit salt flats, and Kutchi crafts.' },
+                    { destination: 'Sri Lanka (South Coast)', region: 'International', vibe: 'Beach & Rail', budget: 40000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Galle Fort, Mirissa whale watching, and scenic coastal train.' },
+                    { destination: 'Thailand (Krabi & Ao Nang)', region: 'International', vibe: 'Tropical Coast', budget: 42000, img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80', highlights: 'Railay Beach cliffs, Hong Island kayaks, and night markets.' },
+                    { destination: 'Dubai & Abu Dhabi', region: 'International', vibe: 'Twin Cities', budget: 56000, img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80', highlights: 'Desert safari, Louvre Abu Dhabi, and Sheikh Zayed Mosque.' }
+                ],
+                summer: [
+                    { destination: 'Pondicherry & Auroville', region: 'South', vibe: 'Coastal Slow Travel', budget: 15000, img: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=600&q=80', highlights: 'French Quarter cycling, bakery hopping, and quiet beaches.' },
+                    { destination: 'Kodaikanal', region: 'South', vibe: 'Misty Lake Town', budget: 16500, img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=600&q=80', highlights: 'Pine forest walks, boating on Kodai Lake, and cozy cabins.' },
+                    { destination: 'Nainital & Bhimtal', region: 'North', vibe: 'Lake District', budget: 23000, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80', highlights: 'Cool lakefront mornings, cable car views, and nearby Pangot forest.' },
+                    { destination: 'Darjeeling & Kalimpong', region: 'East', vibe: 'Tea Country', budget: 25000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Kanchenjunga views, tea estate tastings, and monastery walks.' },
+                    { destination: 'Diu & Gir Forest', region: 'West', vibe: 'Coast & Safari', budget: 21000, img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d4?auto=format&fit=crop&w=600&q=80', highlights: 'Asiatic lion safari paired with calm Portuguese-era beaches.' },
+                    { destination: 'Malaysia (KL & Langkawi)', region: 'International', vibe: 'City + Island', budget: 42000, img: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=600&q=80', highlights: 'SkyBridge views in Langkawi and food trails in Kuala Lumpur.' },
+                    { destination: 'Vietnam (Da Nang & Hoi An)', region: 'International', vibe: 'Culture & Coast', budget: 48000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Lantern-lit Hoi An, Ba Na Hills, and My Khe beach.' },
+                    { destination: 'Almaty (Kazakhstan)', region: 'International', vibe: 'Visa-Free Alps', budget: 54000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'Big Almaty Lake, Shymbulak cable car, and European cafe vibe.' }
+                ],
+                monsoon: [
+                    { destination: 'Wayanad', region: 'South', vibe: 'Monsoon Magic', budget: 16000, img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80', highlights: 'Banasura Sagar dam, Edakkal Caves, and rainforest treehouses.' },
+                    { destination: 'Gokarna & Honnavar', region: 'South', vibe: 'Quiet Coast', budget: 13500, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Scenic beach treks, backwater boat rides, and sea-view shacks.' },
+                    { destination: 'Jodhpur & Udaipur', region: 'North', vibe: 'Heritage Lakes', budget: 23000, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Mehrangarh Fort in rain-washed glory and serene Udaipur evenings.' },
+                    { destination: 'Cherrapunji (Meghalaya)', region: 'East', vibe: 'Cloud Country', budget: 26000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Double-decker living root bridges and roaring Nohkalikai Falls.' },
+                    { destination: 'Bhandardara & Igatpuri', region: 'West', vibe: 'Waterfall Trail', budget: 14000, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Arthur Lake mist, Umbrella Falls, and green Sahyadri peaks.' },
+                    { destination: 'Bali (Ubud & Nusa Penida)', region: 'International', vibe: 'Peak Dry Season', budget: 58000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'Rice terraces, waterfalls, and cliffside day trips.' },
+                    { destination: 'Mauritius (Short Escape)', region: 'International', vibe: 'Lagoon Resort', budget: 72000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Pleasant cool weather, turquoise lagoons, and scenic drives.' },
+                    { destination: 'Georgia (Tbilisi & Kazbegi)', region: 'International', vibe: 'Caucasus Escape', budget: 64000, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80', highlights: 'Old Tbilisi streets, mountain monasteries, and vineyard stops.' }
+                ],
+                festive: [
+                    { destination: 'Kabini & Bandipur', region: 'South', vibe: 'Safari Escape', budget: 19500, img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d4?auto=format&fit=crop&w=600&q=80', highlights: 'Morning & evening jeep safaris in prime post-monsoon greenery.' },
+                    { destination: 'Munnar & Thekkady', region: 'South', vibe: 'Spice Hills', budget: 18500, img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=600&q=80', highlights: 'Emerald tea hills, Periyar boat ride, and crisp autumn air.' },
+                    { destination: 'Amritsar & Dalhousie', region: 'North', vibe: 'Culture & Hills', budget: 24000, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Golden Temple at dusk paired with quiet pine ridges.' },
+                    { destination: 'Pelling (West Sikkim)', region: 'East', vibe: 'Kanchenjunga Views', budget: 27000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Crystal-clear October skies, skywalk, and ancient monasteries.' },
+                    { destination: 'Dandeli & Goa', region: 'West', vibe: 'Adventure + Coast', budget: 17500, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Kali river rafting followed by two chilled beach days.' },
+                    { destination: 'Phuket & Krabi', region: 'International', vibe: 'Tropical Duo', budget: 44000, img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80', highlights: 'Island-hopping, clear emerald bays, and sunset beach clubs.' },
+                    { destination: 'Vietnam (Hanoi & Ha Long)', region: 'International', vibe: 'Autumn Cruise', budget: 50000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Overnight bay cruise, Old Quarter street food, and mild weather.' },
+                    { destination: 'Oman (Muscat & Jebel Akhdar)', region: 'International', vibe: 'Mountains & Sea', budget: 52000, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Scenic canyon roads, desert camps, and turquoise wadis.' }
+                ]
+            },
+            long: {
+                winter: [
+                    { destination: 'Varkala, Alleppey & Kochi', region: 'South', vibe: 'Kerala Loop', budget: 32000, img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=600&q=80', highlights: 'Cliff beaches, overnight houseboat, and Fort Kochi art cafes.' },
+                    { destination: 'Rajasthan Royal Loop', region: 'North', vibe: 'Culture & Forts', budget: 42000, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Jaipur, Jodhpur & Udaipur lakes in ideal sunny winter weather.' },
+                    { destination: 'Andaman Islands', region: 'East', vibe: 'Island Paradise', budget: 46000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Havelock, Neil Island, scuba diving, and calm turquoise waters.' },
+                    { destination: 'Rann of Kutch & Gir', region: 'West', vibe: 'Desert & Wildlife', budget: 38000, img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d4?auto=format&fit=crop&w=600&q=80', highlights: 'White Rann moonlit nights, Dholavira road trip, and lion safari.' },
+                    { destination: 'Meghalaya & Kaziranga', region: 'East', vibe: 'Northeast Epic', budget: 40000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Clear winter Dawki river, root bridges, and rhino safaris.' },
+                    { destination: 'Vietnam (Full North–Central)', region: 'International', vibe: 'International', budget: 62000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Hanoi, Ha Long Bay, Da Nang & lantern-lit Hoi An.' },
+                    { destination: 'Sri Lanka (Complete Loop)', region: 'International', vibe: 'Hills & Coast', budget: 54000, img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=600&q=80', highlights: 'Sigiriya, Ella scenic train, Yala safari, and Mirissa beach.' },
+                    { destination: 'Thailand (Bangkok–Krabi–Phuket)', region: 'International', vibe: 'Classic Intl', budget: 58000, img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=600&q=80', highlights: 'City energy, island hopping, and great winter beach weather.' }
+                ],
+                summer: [
+                    { destination: 'Kodaikanal & Munnar', region: 'South', vibe: 'Twin Hill Stations', budget: 28000, img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=600&q=80', highlights: 'Tea estates, misty pine forests, and refreshing cool weather.' },
+                    { destination: 'Himachal (Bir & Jibhi)', region: 'North', vibe: 'Mountain Escape', budget: 35000, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80', highlights: 'Beat the Hyderabad heat with paragliding, pine valleys, and cafes.' },
+                    { destination: 'Ladakh (Leh–Nubra–Pangong)', region: 'North', vibe: 'High-Altitude Epic', budget: 54000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'High mountain passes, desert dunes at Hunder, and Pangong Lake.' },
+                    { destination: 'Sikkim (Lachung & Gangtok)', region: 'East', vibe: 'Alpine Valleys', budget: 44000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Yumthang Valley flowers, Gurudongmar Lake, and monasteries.' },
+                    { destination: 'Konkan Coast & Goa', region: 'West', vibe: 'Scenic Coastal Loop', budget: 29000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Tarkarli scuba, quiet Konkan beaches, and North Goa cafes.' },
+                    { destination: 'Bali (Ubud, Canggu & Nusa)', region: 'International', vibe: 'Tropical Villa', budget: 68000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'Rice terraces, cliff temples, surfing, and serene pool villas.' },
+                    { destination: 'Japan (Tokyo & Kyoto)', region: 'International', vibe: 'Bucket-List Intl', budget: 135000, img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=600&q=80', highlights: 'Shinkansen rides, cherry blossoms/spring greens, and temples.' },
+                    { destination: 'Almaty & Kyrgyzstan', region: 'International', vibe: 'Central Asia', budget: 72000, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80', highlights: 'Alpine lakes, canyon drives, and snowy mountain backdrops.' }
+                ],
+                monsoon: [
+                    { destination: 'Wayanad, Coorg & Kabini', region: 'South', vibe: 'Green Circuit', budget: 32000, img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80', highlights: 'Lush Western Ghats road trip with rainforests and safaris.' },
+                    { destination: 'Spiti Valley', region: 'North', vibe: 'Rain-Shadow Epic', budget: 48000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'Clear skies beyond the monsoon: Key Monastery & Chandratal Lake.' },
+                    { destination: 'Meghalaya (Shillong–Cherra)', region: 'East', vibe: 'Cloud Country', budget: 36000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Double-decker living root bridges, waterfalls, and misty canyons.' },
+                    { destination: 'Sahyadri Forts & Goa', region: 'West', vibe: 'Monsoon Road Trip', budget: 26000, img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80', highlights: 'Green waterfalls across Maharashtra down to quiet rainy Goa.' },
+                    { destination: 'Udaipur & Mount Abu', region: 'North', vibe: 'Lakes & Hills', budget: 29000, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Rajasthan’s greenest season with full lakes and royal stays.' },
+                    { destination: 'Bali (Ubud & Uluwatu)', region: 'International', vibe: 'Peak Dry Season', budget: 65000, img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=600&q=80', highlights: 'Rice terraces, cliff temples, and serene pool villas.' },
+                    { destination: 'Georgia (Tbilisi–Batumi)', region: 'International', vibe: 'Europe Vibe', budget: 78000, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80', highlights: 'Caucasus mountain hikes, wine valleys, and Black Sea sunsets.' },
+                    { destination: 'Mauritius', region: 'International', vibe: 'Island Resort', budget: 88000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Lagoon snorkelling, Seven Coloured Earths, and resort downtime.' }
+                ],
+                festive: [
+                    { destination: 'Andaman Islands', region: 'East', vibe: 'Island Paradise', budget: 48000, img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', highlights: 'Radhanagar Beach, scuba diving at Havelock, and calm blue waters.' },
+                    { destination: 'Kashmir (Srinagar–Pahalgam)', region: 'North', vibe: 'Autumn Gold', budget: 44000, img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=600&q=80', highlights: 'Chinar foliage, Dal Lake shikaras, and crisp autumn valleys.' },
+                    { destination: 'Coorg, Mysore & Kabini', region: 'South', vibe: 'Heritage & Safari', budget: 32000, img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d4?auto=format&fit=crop&w=600&q=80', highlights: 'Illuminated palace views, coffee estates, and wildlife safaris.' },
+                    { destination: 'Jaisalmer & Jodhpur', region: 'West', vibe: 'Desert & Forts', budget: 36000, img: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', highlights: 'Sam sand dune camping, golden forts, and starry October nights.' },
+                    { destination: 'Tawang (Arunachal)', region: 'East', vibe: 'Mountain Monastery', budget: 49000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Sela Pass, Tawang Monastery, and crystal-clear autumn skies.' },
+                    { destination: 'Vietnam (Full Country)', region: 'International', vibe: 'Top Value Intl', budget: 64000, img: 'https://images.unsplash.com/photo-1588096344356-9b497caeeb64?auto=format&fit=crop&w=600&q=80', highlights: 'Hanoi, Ha Long Bay, Hoi An lanterns, and Ho Chi Minh City.' },
+                    { destination: 'Turkey (Istanbul & Cappadocia)', region: 'International', vibe: 'Autumn Bucket List', budget: 115000, img: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=600&q=80', highlights: 'Hot-air balloons at sunrise, Grand Bazaar, and Bosphorus cruise.' },
+                    { destination: 'Singapore & Bintan', region: 'International', vibe: 'City + Beach', budget: 76000, img: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=600&q=80', highlights: 'Urban thrills in Singapore paired with a quiet island ferry getaway.' }
+                ]
+            }
+        };
+
+        // --- Persistent State: Starts COMPLETELY EMPTY (0 PTO, 0 FL, 0 Trips) ---
+        const STORE_KEY = 'ts2027_interactive_planner_v2';
+        let state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
+            selected: [],      // Pre-curated TRIPS ids toggled ON
+            customTrips: [],   // Custom trips added from the Calendar suggestion drawer
+            ptoDates: [],      // Individually selected weekday PTO dates (YYYY-MM-DD)
+            flDates: [],       // Individually selected FL option dates (YYYY-MM-DD)
+            ptoAllowance: 18,
+            custom: {}
+        };
+        // Ensure backward-safe arrays
+        state.selected = state.selected || [];
+        state.customTrips = state.customTrips || [];
+        state.ptoDates = state.ptoDates || [];
+        state.flDates = state.flDates || [];
+        state.custom = state.custom || {};
+
+        let activeFilter = 'all';
+        let showSelectedOnly = false;
+        let currentModalTripId = null;
+
+        function saveState() {
+            localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        }
+
+        function getAllPlannedTrips() {
+            const preset = TRIPS.filter(t => state.selected.includes(t.id));
+            return [...preset, ...state.customTrips];
+        }
+
+        function findTripById(id) {
+            return TRIPS.find(x => x.id === id) || state.customTrips.find(x => x.id === id);
+        }
+
+        function getTripCustom(trip) {
+            if (!state.custom[trip.id]) {
+                const pack = {};
+                DEFAULT_PACKING.forEach(i => pack[i] = false);
+                state.custom[trip.id] = {
+                    destination: trip.destination,
+                    budget: trip.budget,
+                    notes: '',
+                    packing: pack
+                };
+            }
+            return state.custom[trip.id];
+        }
+
+        // --- Date Helpers ---
+        function parseISO(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+        function toISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        function addDaysISO(iso, delta) {
+            const d = parseISO(iso);
+            d.setDate(d.getDate() + delta);
+            return toISO(d);
+        }
+        function fmtShort(iso) {
+            return parseISO(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+        function isWeekendISO(iso) {
+            const dow = parseISO(iso).getDay();
+            return dow === 0 || dow === 6;
+        }
+        function isOffDay(iso) {
+            if (iso < '2027-01-01' || iso > '2027-12-31') return false;
+            return isWeekendISO(iso) || !!FIXED_HOLIDAY_MAP[iso] || state.ptoDates.includes(iso) || state.flDates.includes(iso);
+        }
+        function getDateRangeArray(startISO, endISO) {
+            const arr = [];
+            let curr = startISO;
+            while (curr <= endISO) {
+                arr.push(curr);
+                curr = addDaysISO(curr, 1);
+            }
+            return arr;
+        }
+
+        // Detect contiguous off-window containing a clicked date
+        function getContiguousWindow(anchorISO) {
+            if (!isOffDay(anchorISO)) return null;
+            let start = anchorISO;
+            while (isOffDay(addDaysISO(start, -1))) start = addDaysISO(start, -1);
+            let end = anchorISO;
+            while (isOffDay(addDaysISO(end, 1))) end = addDaysISO(end, 1);
+
+            const days = getDateRangeArray(start, end);
+            let ptoCount = 0, flCount = 0, holCount = 0;
+            days.forEach(d => {
+                if (state.ptoDates.includes(d)) ptoCount++;
+                else if (state.flDates.includes(d)) flCount++;
+                else if (FIXED_HOLIDAY_MAP[d]) holCount++;
+            });
+
+            // Smart Nudge: check if adding 1 adjacent weekday bridges into another off-day!
+            let nudge = null;
+            const prevDay = addDaysISO(start, -1);
+            const prevPrev = addDaysISO(start, -2);
+            const nextDay = addDaysISO(end, 1);
+            const nextNext = addDaysISO(end, 2);
+
+            if (nextDay <= '2027-12-31' && !isOffDay(nextDay) && nextNext <= '2027-12-31' && isOffDay(nextNext)) {
+                // Count how many days adding nextDay would unlock
+                let extEnd = nextNext;
+                while (isOffDay(addDaysISO(extEnd, 1))) extEnd = addDaysISO(extEnd, 1);
+                const newLen = getDateRangeArray(start, extEnd).length;
+                const isFL = !!FL_HOLIDAY_MAP[nextDay];
+                nudge = {
+                    iso: nextDay,
+                    isFL,
+                    label: `Add ${fmtShort(nextDay)} (${isFL ? '1 FL' : '1 PTO'})`,
+                    text: `Adding ${fmtShort(nextDay)} bridges right into the next off-block, turning this into a ${newLen}-day break!`
+                };
+            } else if (prevDay >= '2027-01-01' && !isOffDay(prevDay) && prevPrev >= '2027-01-01' && isOffDay(prevPrev)) {
+                let extStart = prevPrev;
+                while (isOffDay(addDaysISO(extStart, -1))) extStart = addDaysISO(extStart, -1);
+                const newLen = getDateRangeArray(extStart, end).length;
+                const isFL = !!FL_HOLIDAY_MAP[prevDay];
+                nudge = {
+                    iso: prevDay,
+                    isFL,
+                    label: `Add ${fmtShort(prevDay)} (${isFL ? '1 FL' : '1 PTO'})`,
+                    text: `Adding ${fmtShort(prevDay)} bridges with the earlier off-block for a continuous ${newLen}-day vacation!`
+                };
+            }
+
+            return { start, end, daysOff: days.length, ptoCount, flCount, holCount, nudge };
+        }
+
+        // Compute total continuous days off across all user-selected PTO/FL bridged windows
+        function computeSelectedWindowsDaysOff() {
+            const activeDates = [...new Set([...state.ptoDates, ...state.flDates])];
+            if (activeDates.length === 0) return 0;
+            const visited = new Set();
+            let total = 0;
+            activeDates.forEach(iso => {
+                if (visited.has(iso)) return;
+                const win = getContiguousWindow(iso);
+                if (!win) return;
+                let curr = win.start;
+                while (curr <= win.end) {
+                    if (!visited.has(curr)) {
+                        visited.add(curr);
+                        total++;
+                    }
+                    curr = addDaysISO(curr, 1);
+                }
+            });
+            return total;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        // --- Stats Update (Live from Calendar PTO/FL + Planned Trips) ---
+        function updateStats() {
+            const pto = state.ptoDates.length;
+            const fl = state.flDates.length;
+            const daysOff = computeSelectedWindowsDaysOff();
+            const tripCount = getAllPlannedTrips().length;
+
+            const ptoEl = document.getElementById('stat-pto');
+            ptoEl.textContent = pto;
+            ptoEl.className = pto > state.ptoAllowance ? 'text-coral' : '';
+            document.getElementById('stat-fl').textContent = fl;
+            document.getElementById('stat-days-off').textContent = daysOff;
+            document.getElementById('stat-trips').textContent = tripCount;
+            document.getElementById('board-badge').textContent = tripCount;
+            document.getElementById('pto-allowance-input').value = state.ptoAllowance;
+
+            const flWarn = document.getElementById('fl-warning');
+            const flPill = document.getElementById('fl-pill');
+            if (fl > 2) {
+                flWarn.classList.remove('hidden');
+                flPill.classList.add('border-coral', 'bg-coral-soft');
+            } else {
+                flWarn.classList.add('hidden');
+                flPill.classList.remove('border-coral', 'bg-coral-soft');
+            }
+        }
+
+        // --- Toggle Individual Date on 12-Month Calendar ---
+        function handleCalendarDayClick(iso) {
+            if (FIXED_HOLIDAY_MAP[iso] || isWeekendISO(iso)) {
+                // Still show suggestions if they click a holiday or weekend
+                const win = getContiguousWindow(iso);
+                if (win) openSuggestionDrawer(win);
+                return;
+            }
+
+            if (FL_HOLIDAY_MAP[iso]) {
+                const idx = state.flDates.indexOf(iso);
+                if (idx > -1) {
+                    state.flDates.splice(idx, 1);
+                    showToast(`Removed FL: ${FL_HOLIDAY_MAP[iso]}`);
+                } else {
+                    state.flDates.push(iso);
+                    showToast(`Added FL: ${FL_HOLIDAY_MAP[iso]}`);
+                }
+            } else {
+                const idx = state.ptoDates.indexOf(iso);
+                if (idx > -1) {
+                    state.ptoDates.splice(idx, 1);
+                } else {
+                    state.ptoDates.push(iso);
+                }
+            }
+
+            saveState();
+            updateStats();
+            renderCalendar();
+
+            // If day is now part of a break window, open the contextual suggestion drawer
+            const win = getContiguousWindow(iso);
+            if (win && win.daysOff >= 2) {
+                openSuggestionDrawer(win);
+            } else {
+                closeSuggestionDrawer();
+            }
+        }
+
+        // --- Contextual Suggestion Drawer ---
+        function getSeasonKey(monthIndex) {
+            if (monthIndex === 11 || monthIndex <= 1) return { key: 'winter', label: 'Winter Season' };
+            if (monthIndex >= 2 && monthIndex <= 5) return { key: 'summer', label: 'Spring / Summer' };
+            if (monthIndex >= 6 && monthIndex <= 8) return { key: 'monsoon', label: 'Monsoon Season' };
+            return { key: 'festive', label: 'Festive / Autumn' };
+        }
+
+        function openSuggestionDrawer(win) {
+            const monthIdx = parseISO(win.start).getMonth();
+            const season = getSeasonKey(monthIdx);
+            const bucket = win.daysOff <= 3 ? 'short' : (win.daysOff <= 4 ? 'medium' : 'long');
+            const suggestions = DYNAMIC_DESTINATIONS[bucket][season.key];
+
+            document.getElementById('drawer-range').textContent = `${fmtShort(win.start)} – ${fmtShort(win.end)}`;
+            const parts = [`${win.daysOff} Days Off`];
+            if (win.ptoCount) parts.push(`${win.ptoCount} PTO`);
+            if (win.flCount) parts.push(`${win.flCount} FL`);
+            if (win.holCount) parts.push(`${win.holCount} Holiday`);
+            document.getElementById('drawer-breakdown').textContent = parts.join(' · ');
+            document.getElementById('drawer-season-badge').textContent = season.label;
+
+            // Smart Nudge
+            const nudgeBox = document.getElementById('drawer-nudge');
+            if (win.nudge) {
+                nudgeBox.classList.remove('hidden');
+                document.getElementById('drawer-nudge-text').textContent = win.nudge.text;
+                const nBtn = document.getElementById('drawer-nudge-btn');
+                nBtn.textContent = `+ ${win.nudge.label}`;
+                nBtn.onclick = () => {
+                    handleCalendarDayClick(win.nudge.iso);
+                    showToast(`Bridged! Added ${fmtShort(win.nudge.iso)}`);
+                };
+            } else {
+                nudgeBox.classList.add('hidden');
+            }
+
+            // Render matched destination cards
+            const listEl = document.getElementById('drawer-suggestions');
+            listEl.innerHTML = suggestions.map((s, idx) => {
+                const payload = encodeURIComponent(JSON.stringify({
+                    ...s,
+                    startDate: win.start,
+                    endDate: win.end,
+                    daysOff: win.daysOff,
+                    pto: win.ptoCount,
+                    fl: win.flCount,
+                    dateRange: `${fmtShort(win.start)} – ${fmtShort(win.end)}, 2027`
+                }));
+                return `
+                    <div class="bg-canvas border border-line rounded-xl overflow-hidden shadow-soft">
+                        <div class="relative h-28 w-full bg-sage-soft">
+                            <img src="${s.img}" alt="${s.destination}" onerror="this.style.display='none'" class="w-full h-full object-cover">
+                            <div class="flex items-center gap-1.5 absolute top-2 left-2">
+                                <span class="font-heading font-medium text-[10px] px-2 py-0.5 rounded-full border ${s.region === 'International' ? 'bg-lavender-soft text-lavender border-lavender/30' : 'bg-sage-soft text-sage border-sage/25'}">${s.region || 'Domestic'}</span>
+                                <span class="font-heading font-medium text-[10px] bg-surface/95 text-ink px-2 py-0.5 rounded-full border border-line">${s.vibe}</span>
+                            </div>
+                            <span class="font-heading font-medium text-[11px] bg-surface/95 text-ink px-2 py-0.5 rounded-full border border-line tabular absolute bottom-2 right-2">₹${s.budget.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="font-heading font-semibold text-sm text-ink">${s.destination}</h4>
+                            <p class="text-xs text-muted mt-0.5 leading-relaxed">${s.highlights}</p>
+                            <button onclick="addCustomTripFromDrawer('${payload}')"
+                                class="mt-2.5 w-full bg-sage hover:bg-sage/90 text-white font-heading font-medium text-xs py-2 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add to My Plan
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            document.getElementById('drawer-backdrop').classList.remove('hidden');
+            document.getElementById('suggestion-drawer').classList.add('open');
+            lucide.createIcons();
+        }
+
+        function closeSuggestionDrawer() {
+            document.getElementById('drawer-backdrop').classList.add('hidden');
+            document.getElementById('suggestion-drawer').classList.remove('open');
+        }
+
+        function addCustomTripFromDrawer(encodedPayload) {
+            const data = JSON.parse(decodeURIComponent(encodedPayload));
+            const id = `custom-${data.startDate}-${Date.now()}`;
+            const newTrip = {
+                id,
+                category: 'custom',
+                badge: 'Calendar Break',
+                badgeCls: 'bg-coral-soft text-coral border-coral/25',
+                holiday: 'Custom Bridged Break',
+                dateRange: data.dateRange,
+                daysOff: data.daysOff,
+                pto: data.pto,
+                fl: data.fl,
+                startDate: data.startDate,
+                endDate: data.endDate,
+                destination: data.destination,
+                budget: data.budget,
+                idea: data.highlights,
+                highlights: data.highlights,
+                img: data.img,
+                fallbackGrad: 'linear-gradient(135deg, #EDF3F0 0%, #FBF0EC 100%)'
+            };
+            state.customTrips.push(newTrip);
+            saveState();
+            updateStats();
+            renderCalendar();
+            renderTripBoard();
+            closeSuggestionDrawer();
+            showToast(`Added "${data.destination}" to My Trip Board`);
+        }
+
+        // --- Toggle Pre-Curated Suggested Trip (Syncs PTO/FL dates onto calendar) ---
+        function toggleTrip(id) {
+            const preset = TRIPS.find(t => t.id === id);
+            if (preset) {
+                const idx = state.selected.indexOf(id);
+                if (idx > -1) {
+                    state.selected.splice(idx, 1);
+                    // Remove non-holiday dates belonging to this trip
+                    getDateRangeArray(preset.startDate, preset.endDate).forEach(d => {
+                        if (!isWeekendISO(d) && !FIXED_HOLIDAY_MAP[d]) {
+                            state.ptoDates = state.ptoDates.filter(x => x !== d);
+                            state.flDates = state.flDates.filter(x => x !== d);
+                        }
+                    });
+                    showToast(`Removed ${preset.destination} from plan`);
+                } else {
+                    state.selected.push(id);
+                    // Auto-select its weekday PTO & FL dates on the calendar
+                    getDateRangeArray(preset.startDate, preset.endDate).forEach(d => {
+                        if (!isWeekendISO(d) && !FIXED_HOLIDAY_MAP[d]) {
+                            if (FL_HOLIDAY_MAP[d]) {
+                                if (!state.flDates.includes(d)) state.flDates.push(d);
+                            } else {
+                                if (!state.ptoDates.includes(d)) state.ptoDates.push(d);
+                            }
+                        }
+                    });
+                    showToast(`Added ${preset.destination} & synced calendar dates`);
+                }
+            } else {
+                // Removing a custom calendar trip
+                state.customTrips = state.customTrips.filter(t => t.id !== id);
+                showToast('Removed trip from My Trip Board');
+            }
+            saveState();
+            updateStats();
+            renderPlannerCards();
+            renderCalendar();
+            renderTripBoard();
+        }
+
+        function toggleSelectedOnly() {
+            showSelectedOnly = !showSelectedOnly;
+            const btn = document.getElementById('toggle-selected-only');
+            const label = document.getElementById('selected-only-label');
+            if (showSelectedOnly) {
+                btn.classList.add('bg-sage-soft', 'text-sage', 'border-sage/30');
+                label.textContent = 'Selected Only';
+            } else {
+                btn.classList.remove('bg-sage-soft', 'text-sage', 'border-sage/30');
+                label.textContent = 'Show All';
+            }
+            renderPlannerCards();
+        }
+
+        function resetAllSelections() {
+            state.selected = [];
+            state.customTrips = [];
+            state.ptoDates = [];
+            state.flDates = [];
+            showSelectedOnly = false;
+            document.getElementById('toggle-selected-only').classList.remove('bg-sage-soft', 'text-sage', 'border-sage/30');
+            document.getElementById('selected-only-label').textContent = 'Show All';
+            closeSuggestionDrawer();
+            saveState();
+            updateStats();
+            renderPlannerCards();
+            renderCalendar();
+            renderTripBoard();
+            showToast('All selections & PTOs cleared');
+        }
+
+        // --- Render Trip Planner Cards ---
+        function renderPlannerCards() {
+            const grid = document.getElementById('trip-cards-grid');
+            let list = activeFilter === 'all' ? TRIPS : TRIPS.filter(t => t.category === activeFilter);
+            if (showSelectedOnly) list = list.filter(t => state.selected.includes(t.id));
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-surface border border-dashed border-line rounded-2xl p-10 text-center">
+                        <i data-lucide="compass" class="w-8 h-8 text-muted mx-auto mb-2"></i>
+                        <p class="font-heading font-medium text-base text-ink">No matching trips yet</p>
+                        <p class="text-xs text-muted mt-1">Toggle on any suggested trip or switch back to "Show All".</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = list.map(t => {
+                const isSelected = state.selected.includes(t.id);
+                const c = getTripCustom(t);
+                return `
+                    <article class="trip-card overflow-hidden flex flex-col ${isSelected ? 'in-plan' : ''}">
+                        <!-- Image with soft gradient fallback -->
+                        <div class="relative h-40 w-full overflow-hidden" style="background: ${t.fallbackGrad}">
+                            <img src="${t.img}" alt="${c.destination}" loading="lazy"
+                                onerror="this.style.display='none'"
+                                class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
+                            <span class="font-heading font-medium text-[11px] px-2.5 py-1 rounded-full border shadow-soft absolute top-3 left-3 ${t.badgeCls}">
+                                ${t.badge}
+                            </span>
+                            <span class="font-heading font-medium text-[11px] bg-surface/95 text-ink px-2.5 py-1 rounded-full border border-line tabular absolute bottom-3 right-3 shadow-soft">
+                                ₹${Number(c.budget).toLocaleString('en-IN')}
+                            </span>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 flex flex-col flex-grow">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-[11px] text-muted font-bold">${t.holiday}</p>
+                                    <h3 class="font-heading font-semibold text-lg text-ink leading-snug mt-0.5">${c.destination}</h3>
+                                </div>
+                                <div class="text-right shrink-0 bg-canvas border border-line rounded-lg px-2 py-1">
+                                    <span class="font-heading font-semibold text-sm text-ink leading-none block tabular">${t.daysOff}d</span>
+                                    <span class="text-[10px] text-muted block leading-tight">off</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 mt-2.5 text-xs tabular">
+                                <span class="bg-canvas border border-line rounded-md px-2 py-0.5 text-ink flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3 h-3 text-muted"></i> ${t.dateRange}
+                                </span>
+                                <span class="bg-slate-soft text-slate rounded-md px-2 py-0.5 font-bold">
+                                    ${t.pto} PTO${t.fl ? ` + ${t.fl} FL` : ''}
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-muted mt-2.5 leading-relaxed flex-grow">${t.idea}</p>
+
+                            <!-- Footer: Smooth ON/OFF Toggle + Details -->
+                            <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-line">
+                                <button onclick="toggleTrip('${t.id}')"
+                                    class="toggle-btn ${isSelected ? 'active' : ''} flex items-center gap-2 cursor-pointer group">
+                                    <span class="toggle-track"></span>
+                                    <span class="font-heading font-medium text-xs ${isSelected ? 'text-sage' : 'text-muted group-hover:text-ink'}">
+                                        ${isSelected ? 'In Plan' : 'Add to Plan'}
+                                    </span>
+                                </button>
+
+                                <button onclick="openModal('${t.id}')"
+                                    class="text-xs font-heading font-medium text-slate hover:text-ink bg-slate-soft hover:bg-canvas border border-transparent hover:border-line px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition-colors">
+                                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Details
+                                </button>
+                            </div>
+                        </div>
+                    </article>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- Render Interactive 12-Month Calendar ---
+        function renderCalendar() {
+            const container = document.getElementById('calendar-grid');
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+            // Map days belonging to any planned trip (for subtle bottom dot / highlight)
+            const plannedMap = {};
+            getAllPlannedTrips().forEach(t => {
+                getDateRangeArray(t.startDate, t.endDate).forEach(iso => {
+                    plannedMap[iso] = t.destination;
+                });
+            });
+
+            container.innerHTML = months.map((mName, mIdx) => {
+                const firstDay = new Date(2027, mIdx, 1).getDay();
+                const daysInMonth = new Date(2027, mIdx + 1, 0).getDate();
+                let cells = '';
+                for (let b = 0; b < firstDay; b++) cells += `<div></div>`;
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const iso = `2027-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const isWeekend = isWeekendISO(iso);
+                    const isFixed = !!FIXED_HOLIDAY_MAP[iso];
+                    const isFLOpt = !!FL_HOLIDAY_MAP[iso];
+                    const isFLSelected = state.flDates.includes(iso);
+                    const isPTO = state.ptoDates.includes(iso);
+                    const plannedDest = plannedMap[iso];
+
+                    let cls = 'text-ink hover:bg-slate-soft/60 cursor-pointer clickable';
+                    let tip = 'Click to add PTO';
+
+                    if (isPTO) {
+                        cls = 'bg-slate text-white font-bold border border-slate cursor-pointer clickable shadow-soft';
+                        tip = plannedDest ? `PTO · Planned: ${plannedDest}` : 'Selected PTO (click to remove)';
+                    } else if (isFLSelected) {
+                        cls = 'bg-amber text-white font-bold border border-amber cursor-pointer clickable shadow-soft';
+                        tip = `Selected FL: ${FL_HOLIDAY_MAP[iso]} (click to remove)`;
+                    } else if (isFixed) {
+                        cls = 'bg-sage-soft text-sage font-bold border border-sage/30 cursor-pointer clickable';
+                        tip = `Fixed Holiday: ${FIXED_HOLIDAY_MAP[iso]} (click for trips)`;
+                    } else if (isFLOpt) {
+                        cls = 'bg-amber-soft text-amber font-bold border border-dashed border-amber/55 cursor-pointer clickable';
+                        tip = `FL Option: ${FL_HOLIDAY_MAP[iso]} (click to use FL)`;
+                    } else if (plannedDest) {
+                        cls = 'bg-coral-soft text-coral font-bold border border-coral/35 cursor-pointer clickable';
+                        tip = `Planned Trip: ${plannedDest}`;
+                    } else if (isWeekend) {
+                        cls = 'bg-canvas text-muted cursor-pointer clickable';
+                        tip = 'Weekend (click to view break trips)';
+                    }
+
+                    cells += `
+                        <button type="button" onclick="handleCalendarDayClick('${iso}')"
+                            class="cal-day h-7 w-full rounded-md flex items-center justify-center text-[11px] tabular ${cls}">
+                            ${d}
+                            ${plannedDest ? `<span class="planned-dot"></span>` : ''}
+                            <div class="cal-tip bg-ink text-white text-[10px] font-medium px-2 py-1 rounded-md shadow-hover">${tip}</div>
+                        </button>`;
+                }
+                return `
+                    <div id="month-card-${mIdx}" class="bg-canvas/70 border border-line rounded-xl p-3 transition-shadow">
+                        <div class="font-heading font-semibold text-sm text-ink mb-2 flex items-center justify-between">
+                            <span>${mName}</span>
+                            <span class="text-[10px] text-muted font-body font-normal tabular">2027</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1 text-[10px] text-muted text-center mb-1 font-bold">
+                            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1">${cells}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        // --- Render My Trip Board ---
+        function renderTripBoard() {
+            const container = document.getElementById('board-content');
+            const chosen = getAllPlannedTrips();
+            let totalBudget = 0;
+
+            if (chosen.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-surface border border-dashed border-line rounded-2xl p-10 text-center">
+                        <div class="w-12 h-12 rounded-xl bg-sage-soft text-sage mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-heading font-semibold text-lg text-ink">No trips selected yet</h3>
+                        <p class="text-sm text-muted mt-1 max-w-md mx-auto">Click any weekday on the 12-Month Calendar to bridge holidays and pop up trip ideas, or browse Suggested Trips.</p>
+                        <button onclick="switchTab('calendar')" class="mt-4 bg-sage hover:bg-sage/90 text-white font-heading font-medium text-sm px-4 py-2 rounded-xl cursor-pointer transition-colors">
+                            Open 12-Month Calendar
+                        </button>
+                    </div>`;
+                document.getElementById('board-total-budget').textContent = '₹0';
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = chosen.map(t => {
+                const c = getTripCustom(t);
+                totalBudget += Number(c.budget) || 0;
+                const items = Object.keys(c.packing || {});
+                const done = items.filter(k => c.packing[k]).length;
+                return `
+                    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 shadow-soft flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden border border-line shrink-0" style="background:${t.fallbackGrad}">
+                                <img src="${t.img}" onerror="this.style.display='none'" class="w-full h-full object-cover" alt="">
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-heading font-semibold text-lg text-ink">${c.destination}</h3>
+                                    <span class="font-heading font-medium text-[10px] px-2 py-0.5 rounded-full border ${t.badgeCls}">${t.badge}</span>
+                                </div>
+                                <p class="text-xs text-muted tabular mt-0.5">${t.dateRange} · ${t.daysOff}d off · ${t.pto} PTO${t.fl ? ` + ${t.fl} FL` : ''}</p>
+                                ${c.notes ? `<p class="text-xs text-ink bg-canvas border border-line rounded-lg px-2.5 py-1 mt-1.5 inline-block">${c.notes}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                            <div class="text-left md:text-right">
+                                <div class="font-heading font-semibold text-sm text-ink tabular">₹${Number(c.budget).toLocaleString('en-IN')}</div>
+                                <div class="text-[11px] text-muted tabular">Packed ${done}/${items.length}</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openModal('${t.id}')" class="bg-slate-soft text-slate hover:text-ink font-heading font-medium text-xs px-3 py-1.5 rounded-lg cursor-pointer transition-colors">
+                                    Edit / Pack
+                                </button>
+                                <button onclick="toggleTrip('${t.id}')" title="Remove from plan" class="text-muted hover:text-coral p-1.5 rounded-lg hover:bg-coral-soft cursor-pointer transition-colors">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            document.getElementById('board-total-budget').textContent = `₹${totalBudget.toLocaleString('en-IN')}`;
+            lucide.createIcons();
+        }
+
+        function exportItinerary() {
+            const chosen = getAllPlannedTrips();
+            if (!chosen.length) {
+                showToast('Select at least one trip first');
+                return;
+            }
+            const lines = ['2027 TS Leave & Trip Plan (Hyderabad)', '-----------------------------------'];
+            let totalBudget = 0;
+            chosen.forEach(t => {
+                const c = getTripCustom(t);
+                totalBudget += Number(c.budget) || 0;
+                lines.push(`• ${t.dateRange} (${t.daysOff}d off, ${t.pto} PTO${t.fl ? ` + ${t.fl} FL` : ''}) — ${c.destination} [₹${Number(c.budget).toLocaleString('en-IN')}]`);
+                if (c.notes) lines.push(`  Note: ${c.notes}`);
+            });
+            lines.push('-----------------------------------');
+            lines.push(`Calendar Totals: ${state.ptoDates.length} PTO | ${state.flDates.length}/2 FL | ${computeSelectedWindowsDaysOff()} Days Off | Est. Budget: ₹${totalBudget.toLocaleString('en-IN')}`);
+
+            const ta = document.createElement('textarea');
+            ta.value = lines.join('\n');
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Itinerary copied to clipboard');
+        }
+
+        // --- Render Holiday Vault ---
+        function renderVault() {
+            const q = document.getElementById('vault-search').value.toLowerCase().trim();
+            const tbody = document.getElementById('vault-tbody');
+            const filtered = HOLIDAY_VAULT.filter(h =>
+                h.name.toLowerCase().includes(q) || h.display.toLowerCase().includes(q) || h.pairing.toLowerCase().includes(q)
+            );
+
+            tbody.innerHTML = filtered.map(h => {
+                const isFixed = h.type === 'Fixed';
+                return `
+                    <tr class="hover:bg-canvas/70 transition-colors">
+                        <td class="py-3 px-3">
+                            <span class="font-heading font-medium text-[11px] px-2.5 py-0.5 rounded-full border ${isFixed ? 'bg-sage-soft text-sage border-sage/25' : 'bg-amber-soft text-amber border-dashed border-amber/45'}">
+                                ${h.type}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 font-bold text-ink">${h.name}</td>
+                        <td class="py-3 px-3 text-ink tabular whitespace-nowrap">${h.display}</td>
+                        <td class="py-3 px-3 text-muted">${h.pairing}</td>
+                        <td class="py-3 px-3 text-right">
+                            <button onclick="viewOnCalendar('${h.date}')" class="bg-sage-soft hover:bg-sage hover:text-white text-sage font-heading font-medium text-xs px-3 py-1.5 rounded-lg whitespace-nowrap cursor-pointer transition-colors">
+                                View on Calendar
+                            </button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function viewOnCalendar(isoDate) {
+            const mIdx = parseISO(isoDate).getMonth();
+            switchTab('calendar');
+            setTimeout(() => {
+                const card = document.getElementById(`month-card-${mIdx}`);
+                if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card.classList.remove('month-highlight');
+                    void card.offsetWidth;
+                    card.classList.add('month-highlight');
+                }
+                const win = getContiguousWindow(isoDate);
+                if (win) openSuggestionDrawer(win);
+            }, 120);
+        }
+
+        // --- Modal Logic ---
+        function openModal(tripId) {
+            currentModalTripId = tripId;
+            const t = findTripById(tripId);
+            if (!t) return;
+            const c = getTripCustom(t);
+            const isSelected = !!findTripById(tripId) && (state.selected.includes(tripId) || state.customTrips.some(x => x.id === tripId));
+            document.getElementById('modal-img-wrap').style.background = t.fallbackGrad;
+            const img = document.getElementById('modal-img');
+            img.style.display = 'block';
+            img.src = t.img;
+
+            document.getElementById('modal-badge').textContent = t.badge;
+            document.getElementById('modal-badge').className = `font-heading font-medium text-[11px] px-2.5 py-1 rounded-full border absolute bottom-3 left-3 shadow-soft ${t.badgeCls}`;
+            document.getElementById('modal-title').textContent = `${t.holiday} — ${c.destination}`;
+            document.getElementById('modal-dates').textContent = `${t.dateRange} · ${t.daysOff} days off · ${t.pto} PTO${t.fl ? ` + ${t.fl} FL` : ''}`;
+            document.getElementById('modal-highlights').textContent = t.highlights;
+            document.getElementById('modal-dest-input').value = c.destination;
+            document.getElementById('modal-budget-input').value = c.budget;
+            document.getElementById('modal-notes-input').value = c.notes || '';
+
+            const btn = document.getElementById('modal-toggle-btn');
+            if (isSelected) {
+                btn.className = 'flex-1 font-heading font-medium text-sm py-2.5 rounded-xl border border-sage/30 bg-sage-soft text-sage flex items-center justify-center gap-2 cursor-pointer transition-colors';
+                btn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i> In Plan (Click to Remove)';
+            } else {
+                btn.className = 'flex-1 font-heading font-medium text-sm py-2.5 rounded-xl border border-sage bg-sage text-white flex items-center justify-center gap-2 cursor-pointer transition-colors';
+                btn.innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i> Add to Plan';
+            }
+
+            renderModalPacking(tripId);
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function renderModalPacking(tripId) {
+            const t = findTripById(tripId);
+            const c = getTripCustom(t);
+            const box = document.getElementById('modal-packing');
+            box.innerHTML = Object.keys(c.packing || {}).map(item => {
+                const checked = !!c.packing[item];
+                const safeItem = item.replace(/'/g, "\\'");
+                return `
+                    <label class="flex items-center gap-2 bg-canvas border border-line rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePackItem('${tripId}', '${safeItem}')" class="accent-sage w-3.5 h-3.5">
+                        <span class="${checked ? 'line-through text-muted' : 'text-ink'}">${item}</span>
+                    </label>`;
+            }).join('');
+        }
+
+        function togglePackItem(tripId, item) {
+            const t = findTripById(tripId);
+            const c = getTripCustom(t);
+            c.packing[item] = !c.packing[item];
+            saveState();
+            renderModalPacking(tripId);
+            renderTripBoard();
+        }
+
+        function addPackItemFromModal() {
+            if (!currentModalTripId) return;
+            const input = document.getElementById('modal-new-pack');
+            const val = input.value.trim();
+            if (!val) return;
+            const t = findTripById(currentModalTripId);
+            const c = getTripCustom(t);
+            c.packing[val] = false;
+            input.value = '';
+            saveState();
+            renderModalPacking(currentModalTripId);
+            renderTripBoard();
+        }
+
+        function toggleTripFromModal() {
+            if (!currentModalTripId) return;
+            const wasCustom = state.customTrips.some(x => x.id === currentModalTripId);
+            toggleTrip(currentModalTripId);
+            if (wasCustom) closeModal();
+            else openModal(currentModalTripId);
+        }
+
+        function saveModalDetails() {
+            if (!currentModalTripId) return;
+            const t = findTripById(currentModalTripId);
+            const c = getTripCustom(t);
+            c.destination = document.getElementById('modal-dest-input').value.trim() || t.destination;
+            c.budget = Number(document.getElementById('modal-budget-input').value) || 0;
+            c.notes = document.getElementById('modal-notes-input').value.trim();
+            saveState();
+            renderPlannerCards();
+            renderCalendar();
+            renderTripBoard();
+            closeModal();
+            showToast('Trip notes saved');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentModalTripId = null;
+        }
+
+        // --- Tab Switching ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            lucide.createIcons();
+        }
+
+        // --- Listeners ---
+        document.getElementById('main-tabs').addEventListener('click', e => {
+            const btn = e.target.closest('.nav-tab');
+            if (btn) switchTab(btn.dataset.tab);
+        });
+
+        document.getElementById('filter-pills').addEventListener('click', e => {
+            const btn = e.target.closest('.filter-pill');
+            if (!btn) return;
+            activeFilter = btn.dataset.filter;
+            document.querySelectorAll('.filter-pill').forEach(p => {
+                const isMatch = p === btn;
+                p.classList.toggle('bg-ink', isMatch);
+                p.classList.toggle('text-white', isMatch);
+                p.classList.toggle('border-ink', isMatch);
+                p.classList.toggle('bg-surface', !isMatch);
+                p.classList.toggle('text-muted', !isMatch);
+                p.classList.toggle('border-line', !isMatch);
+            });
+            renderPlannerCards();
+        });
+
+        document.getElementById('pto-allowance-input').addEventListener('input', e => {
+            state.ptoAllowance = Math.max(1, Number(e.target.value) || 18);
+            saveState();
+            updateStats();
+        });
+
+        document.getElementById('vault-search').addEventListener('input', renderVault);
+
+        document.getElementById('detail-modal').addEventListener('click', e => {
+            if (e.target.id === 'detail-modal') closeModal();
+        });
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+            renderPlannerCards();
+            renderCalendar();
+            renderTripBoard();
+            renderVault();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
