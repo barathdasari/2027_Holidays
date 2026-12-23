@@ -446,6 +446,19 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
  #print-sheet section{break-inside:avoid}
  #print-sheet p{white-space:pre-wrap;margin-bottom:12pt}
 }
+#view-guide,#view-transfer{font-size:14px;line-height:1.65}
+#view-guide .paper{margin:0 0 16px;min-width:0}
+#view-guide h3,#view-transfer h3{font:600 26px "Barlow Condensed",sans-serif;color:var(--ink);margin:10px 0}
+#view-guide select,#view-guide input[type=number]{display:block;width:100%;max-width:420px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;margin:6px 0 12px}
+#view-guide .find-link{margin:10px 0}
+.guide-links,.data-row{display:flex;gap:12px;flex-wrap:wrap}
+.data-row{justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;font-variant-numeric:tabular-nums}
+#view-guide a,.guide-link{font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#view-guide li{padding:10px 0;border-bottom:1px solid var(--line)}
+#exchange-out{font-weight:700;font-size:19px;color:var(--accent)}
+#guide-prep li:before{content:"✓ ";color:var(--accent)}
+#push-copy:disabled{opacity:.5}
+.pop{max-height:75vh;overflow:auto}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -465,7 +478,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
    <details id="settings"><summary>Settings</summary>
     <div class="paper pop">
      <label>Annual PTO <input id="pto-allowance-input" type="number" min="0" max="60" value="18"></label>
-     <button id="offline-button" onclick="offlinePlanner()">Download offline app</button>
+     <button onclick="switchTab('transfer')">Transfer / synced file</button>
+     <button id="offline-button"  onclick="offlinePlanner()">Download offline app</button>
      <button onclick="downloadPlan()">Download backup</button>
      <button onclick="document.getElementById('restore-file').click()">Restore backup</button>
      <input type="file" id="restore-file" accept=".json" hidden onchange="restorePlan(this)">
@@ -514,6 +528,62 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
   <div id="picks"></div>
  </section>
  <div id="balance" class="hidden"></div>
+<section id="view-guide" class="tab-view hidden">
+ <div class="paper opt-box">
+  <div class="rowtitle"><h2>Destination guide</h2><button id="guide-return" onclick="switchTab(guide.tripId?'board':'finder')"></button></div>
+  <div id="guide-dates"></div>
+  <label>Explore a location<select id="guide-select" onchange="selectGuide(Number(this.value))"></select></label>
+  <p>Pick the exact location for multi-stop trips. Changing this selection does not edit the trip.</p>
+ </div>
+ <div id="guide-body">
+  <article class="paper opt-box">
+   <h3>Getting there</h3><p id="guide-intro"></p>
+   <div class="guide-links" id="guide-links"></div>
+   <p>Search links open external sites. Check availability, airport, dates and party size there. Map pins are approximate.</p>
+   <button class="find-link" onclick="loadMap()">Load interactive map</button>
+   <div id="guide-map"></div>
+   <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+  </article>
+  <div class="compare-grid">
+   <article class="paper opt-box">
+    <h3>Weather for your dates</h3><p>Up to 16 days ahead. Only available trip dates are shown.</p>
+    <button class="find-link" onclick="weatherReport(false)">Check forecast</button><div id="weather-out" role="status"></div>
+    <h3>Past five complete years</h3><p>Typical daily lows and highs by month. Historical averages are not a forecast.</p>
+    <button class="find-link" onclick="weatherReport(true)">Check historical weather</button><div id="climate-out" role="status"></div>
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo</a>
+   </article>
+   <article class="paper opt-box">
+    <h3>Currency converter</h3>
+    <div oninput="byId('exchange-out').textContent=''">
+     <label>Amount<input type="number" id="guide-amount" min="0" value="10000"></label>
+     <label>Currency<select id="guide-currency"></select></label>
+     <label><input id="reverse-rate" type="checkbox"> Convert foreign currency to INR</label>
+    </div>
+    <button class="find-link" onclick="convertCurrency()">Convert</button>
+    <div role="status" id="exchange-out"></div>
+    <p><a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a> reference rates exclude bank fees and card markups.</p>
+   </article>
+  </div>
+  <article class="paper opt-box"><h3>Before you go</h3><ul id="guide-prep"></ul>
+   <h3>Suggested itinerary</h3><p>Local draft based on travel time and destination highlights. Verify opening times and routes. Use Manage trip to fill blank days.</p><ol id="guide-draft"></ol>
+  </article>
+  <p>Online tools load on request. Maps and weather use the selected location. Rates and weather are cached for 30 minutes in this tab. Search links may include travel dates.</p>
+ </div>
+</section>
+<section id="view-transfer" class="tab-view hidden paper opt-box">
+ <div class="rowtitle"><h2>Transfer your plan</h2><button onclick="switchTab('home')">Overview →</button></div>
+ <p>Backups include your notes, budgets and booking references in plain text. Choose a private folder. Save your edits before transferring.</p>
+ <div class="journey-actions"><button class="find-link" onclick="downloadPlan()">Download JSON</button>
+ <button onclick="fileTransfer('share')">Share / Save to Files</button>
+ <button onclick="byId('restore-file').click()">Restore JSON</button></div>
+ <div id="linked-controls" hidden>
+  <h3>Use a synced folder</h3>
+  <p>Create a new file in a folder synced by your device, or open an existing plan. Use Update file after edits. Open the latest file on the other device before editing. The link lasts for this tab only.</p>
+  <div class="journey-actions"><button onclick="fileTransfer('new')">Create file</button><button onclick="fileTransfer('open')">Open file</button><button id="push-copy" disabled onclick="fileTransfer('save')">Update file</button></div>
+ </div>
+ <p id="copy-status" role="status"></p>
+ <p>On phones, save the JSON to Files or a private cloud drive and use Restore JSON on the other device. If file sharing is unavailable, the backup downloads instead. There is no automatic background sync.</p>
+</section>
 <section id="view-fund" class="tab-view hidden">
  <div class="paper opt-box">
   <div class="rowtitle"><h2>Travel fund · 2027</h2><button onclick="switchTab('optimise')">Optimise leave →</button></div>
@@ -1285,6 +1355,120 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
         // --- Persistent State: Starts COMPLETELY EMPTY (0 PTO, 0 FL, 0 Trips) ---
         // The catalogue stores one-way hours, return transport for two and daily costs in INR thousands.
         const routeLabels={R:'Road',T:'Rail + transfers',F:'Flight + local transfer',C:'Flight + onward travel',I:'International flights + transfers'};
+        const locations=new Map(`Warangal|17.97,79.6
+Bidar|17.91,77.52
+Ananthagiri Hills|17.31,77.86
+Nagarjuna Sagar|16.57,79.31
+Srisailam|16.07,78.87
+Gandikota|14.81,78.28
+Hampi|15.34,76.46
+Badami|15.92,75.68
+Bijapur|16.83,75.71
+Bhongir|17.51,78.89
+Karimnagar|18.44,79.13
+Nizamabad|18.67,78.1
+Basar|18.88,77.96
+Adilabad|19.67,78.53
+Bhadrachalam|17.67,80.89
+Kurnool|15.83,78.04
+Mantralayam|15.94,77.43
+Vijayawada|16.51,80.65
+Visakhapatnam|17.72,83.3
+Araku Valley|18.33,82.88
+Tirupati|13.63,79.42
+Lepakshi|13.8,77.61
+Bengaluru|12.97,77.59
+Mysuru|12.3,76.64
+Coorg|12.42,75.74
+Chikmagalur|13.32,75.77
+Kabini|11.95,76.26
+Gokarna|14.55,74.32
+Udupi|13.34,74.75
+Mangaluru|12.87,74.85
+Goa|15.49,73.83
+Mumbai|19.08,72.88
+Pune|18.52,73.86
+Lonavala|18.75,73.41
+Mahabaleshwar|17.92,73.66
+Aurangabad|19.88,75.34
+Shirdi|19.77,74.48
+Tadoba|20.25,79.34
+Chennai|13.08,80.27
+Puducherry|11.94,79.81
+Mahabalipuram|12.62,80.19
+Ooty|11.41,76.69
+Coonoor|11.35,76.8
+Kodaikanal|10.24,77.49
+Madurai|9.93,78.12
+Rameswaram|9.29,79.31
+Kanyakumari|8.09,77.54
+Thanjavur|10.79,79.14
+Kochi|9.97,76.28
+Munnar|10.09,77.06
+Alleppey|9.5,76.34
+Varkala|8.74,76.71
+Wayanad|11.61,76.08
+Thekkady|9.6,77.16
+Kovalam|8.4,76.98
+Jaipur|26.91,75.79
+Udaipur|24.59,73.71
+Jodhpur|26.29,73.02
+Jaisalmer|26.92,70.91
+Ranthambore|26.02,76.5
+Pushkar|26.49,74.55
+Ahmedabad|23.02,72.57
+Bhuj|23.25,69.67
+Dwarka|22.24,68.97
+Delhi|28.61,77.21
+Agra|27.18,78.01
+Varanasi|25.32,82.97
+Lucknow|26.85,80.95
+Amritsar|31.63,74.87
+Khajuraho|24.85,79.92
+Bhopal|23.26,77.41
+Indore|22.72,75.86
+Ujjain|23.18,75.79
+Kolkata|22.57,88.36
+Bhubaneswar|20.3,85.82
+Puri|19.81,85.83
+Port Blair|11.62,92.73
+Rishikesh|30.09,78.27
+Nainital|29.38,79.46
+Mussoorie|30.46,78.07
+Shimla|31.1,77.17
+Manali|32.24,77.19
+Dharamshala|32.22,76.32
+Srinagar|34.08,74.8
+Leh|34.16,77.58
+Darjeeling|27.04,88.26
+Gangtok|27.33,88.61
+Shillong|25.58,91.89
+Cherrapunji|25.27,91.73
+Kaziranga|26.58,93.17
+Tawang|27.59,91.86
+Singapore|1.29,103.85|SGD
+Bangkok|13.76,100.5|THB
+Phuket|7.88,98.39|THB
+Krabi|8.06,98.92|THB
+Bali|-8.51,115.26|IDR
+Kuala Lumpur|3.14,101.69|MYR
+Langkawi|6.35,99.8|MYR
+Dubai|25.2,55.27|AED
+Abu Dhabi|24.45,54.38|AED
+Colombo|6.93,79.86|LKR
+Kandy|7.29,80.64|LKR
+Malé|4.18,73.51|MVR
+Kathmandu|27.72,85.32|NPR
+Thimphu|27.47,89.64|BTN
+Hanoi|21.03,105.85|VND
+Da Nang|16.05,108.2|VND
+Tokyo|35.68,139.69|JPY
+Seoul|37.57,126.98|KRW
+Istanbul|41.01,28.98|TRY`.split('\n').map(line=>{
+            const [name,point,currency='INR']=line.split('|');
+            const [lat,lon]=point.split(',').map(Number);
+            return [name,{lat,lon,currency}];
+        }));
         const places=`Warangal|Telangana|Heritage|R3|2|3|3|Kakatiya gateways and Thousand Pillar Temple|10-3|https://www.tourism.telangana.gov.in/destinations/warangal
 Bidar|Karnataka|Heritage|R4|2|4|3|Fort ramparts and Bidri craft|10-2|https://bidar.nic.in/en/tourism/
 Ananthagiri Hills|Vikarabad|Nature|R2|2|3|3|Forest walks near Vikarabad|9-2|https://www.tourism.telangana.gov.in/page/vikarabad
@@ -1401,8 +1585,228 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             const mode=route[0],hours=Number(route.slice(1));
             const art={City:'🏙️',Nature:'🌿',Coast:'🌊',Heritage:'🏛️',Culture:'🪷',Hills:'🏔️',Wildlife:'🐾'}[theme];
             const img='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180"><rect width="300" height="180" fill="#184e49"/><text x="150" y="112" text-anchor="middle" font-size="65">${art}</text></svg>`);
-            return {id,destination,region,theme,mode,hours,min:+min,fare:+fare*1000,daily:+daily*1000,highlights,season,url,img};
+            return {...locations.get(destination),id,destination,region,theme,mode,hours,min:+min,fare:+fare*1000,daily:+daily*1000,highlights,season,url,img};
         });
+        const currencies='SGD THB IDR MYR AED LKR MVR NPR BTN VND JPY KRW TRY USD EUR'.split(' ');
+        const serviceCache=new Map();
+        let guide=null;
+        function matchingPlace(t){
+            const query=getTripCustom(t).destination.toLowerCase();
+            return places.find(p=>p.destination.toLowerCase()===query) ||
+                places.find(p=>query.split('/').some(part=>part.trim()===p.destination.toLowerCase()));
+        }
+        function searchLinks(p,start,end){
+            const dest=p.destination+', '+(p.mode==='I'?p.region:'India');
+            const q=encodeURIComponent(dest);
+            const links=[
+                ['Google Maps','https://www.google.com/maps/search/?api=1&query='+q],
+                ['Directions from HYD','https://www.google.com/maps/dir/?api=1&origin=Hyderabad%2C%20India&destination='+q],
+                ['Find flights','https://www.google.com/travel/flights?q='+encodeURIComponent('Round trip flights from Hyderabad India to '+dest+' '+start+' return '+end+' for 2 adults')],
+                ['Find stays','https://www.booking.com/searchresults.html?ss='+q+'&checkin='+start+'&checkout='+(start===end?addDaysISO(end,1):end)+'&group_adults=2&no_rooms=1'],
+                ['Travel reference',p.url]
+            ];
+            return links.map(([title,url])=>`<a target="_blank" rel="noopener noreferrer" href="${escapeText(url)}">${title} ↗</a>`).join('');
+        }
+        function mapUrl(p){
+            const {lat,lon}=p;
+            return 'https://www.openstreetmap.org/export/embed.html?bbox='+[lon-.14,lat-.12,lon+.14,lat+.12].map(x=>x.toFixed(2)).join(',')+'&layer=mapnik&marker='+lat+','+lon;
+        }
+        function loadMap(){
+            byId('guide-map').innerHTML=`<iframe title="OpenStreetMap destination map" referrerpolicy="no-referrer" style="border:0;width:100%;height:320px;border-radius:16px" src="${escapeText(mapUrl(guide.p))}"></iframe>`;
+        }
+        function tripGuide(id){
+            const t=findTripById(id),p=matchingPlace(t);
+            openGuide(p?.id??-1,t.startDate,t.endDate,id);
+        }
+        function openGuide(id,start,end,tripId=null){
+            guide={p:places[id],start,end,tripId};
+            byId('guide-select').innerHTML='<option value="-1">Choose a destination</option>'+[...places].sort((a,b)=>a.destination.localeCompare(b.destination)).map(p=>`<option value="${p.id}">${p.destination}</option>`).join('');
+            byId('guide-select').value=String(id);
+            byId('guide-return').textContent=tripId?'My trips →':'Destination finder →';
+            byId('guide-dates').textContent=(tripId?getTripCustom(findTripById(tripId)).destination+' · ':'')+start+' – '+end;
+            selectGuide(id);
+            switchTab('guide');
+        }
+        function selectGuide(id){
+            guide={...guide,p:places[id]};
+            const {p,start,end}=guide;
+            byId('guide-body').hidden=!p;
+            for(const key of ['guide-map','weather-out','climate-out','exchange-out']) byId(key).innerHTML='';
+            if(!p) return;
+            byId('guide-links').innerHTML=searchLinks(p,start,end);
+            byId('guide-intro').textContent=p.highlights+' · Typical journey from Hyderabad ~'+p.hours+' h one way. Confirm route, dates and prices on the provider site.';
+            byId('guide-currency').innerHTML=selectList(currencies,p.currency==='INR'?'USD':p.currency);
+            const months=[...new Set(getDateRangeArray(start,end).map(d=>Number(d.slice(5,7))))];
+            const cautions=[routeTips(p),themeTips[p.theme]];
+            if(months.some(m=>!p.season.includes(m))) cautions.push('Part of this trip falls outside the preferred season. Check access and weather before paying.');
+            if(p.destination==='Leh') cautions.push('Leave time for acclimatisation before planning high passes.');
+            if(p.destination==='Tawang'||p.destination==='Gangtok') cautions.push('Check route-specific permits and mountain road closures.');
+            byId('guide-prep').innerHTML=cautions.map(x=>'<li>'+escapeText(x)+'</li>').join('');
+            byId('guide-draft').innerHTML=draftDays(p,getDateRangeArray(start,end)).map((x,i)=>`<li><b>Day ${i+1}</b> · ${escapeText(x)}</li>`).join('');
+        }
+        const themeTips={
+            City:'Group nearby stops and check museum closure days.',
+            Hills:'Check mountain road conditions and pack layers.',
+            Culture:'Check visiting hours and dress requirements before visiting religious sites.',
+            Nature:'Check trail access and local opening times.',
+            Coast:'Check sea conditions and ferry schedules before choosing a boat excursion.',
+            Wildlife:'Reserve official safari slots and confirm park access for your dates.',
+            Heritage:'Check monument hours and ticket requirements. Leave time to explore on foot.'
+        };
+        function routeTips(p){
+            return {I:'Confirm passport validity, entry and transit rules for your nationality and check insurance.',
+                R:'Check the driving route, fuel stops, tolls and parking.',
+                T:'Check rail availability and allow for station transfers.',
+                C:'Confirm the onward connection and leave a buffer after landing.',
+                F:'Check baggage allowance and arrange travel from the airport.'}[p.mode];
+        }
+        function draftDays(p,dates){
+            const n=dates.length,highlights=p.highlights.split(' and ');
+            const activities={
+                City:['Walk a central neighbourhood','Browse a local market','Try a regional lunch'],
+                Coast:['Plan a beach morning','Explore a waterfront neighbourhood','Leave a sunset break'],
+                Nature:['Take a short nature walk','Find a local viewpoint','Keep the afternoon open for weather'],
+                Culture:['Visit a local craft centre','Try a traditional breakfast','Explore a historic neighbourhood'],
+                Hills:['Start with a nearby viewpoint','Explore a local village','Keep a weather buffer'],
+                Wildlife:['Use a confirmed safari slot','Plan a guided nature walk','Allow time for birdwatching'],
+                Heritage:['Take an old-town walk','Visit a local museum','Explore a craft market']
+            }[p.theme];
+            return dates.map((d,i)=>{
+                if(n===1) return p.destination+' · '+p.highlights+'. Check same-day return feasibility.';
+                if(i===0) return 'Hyderabad → '+p.destination+' · Allow ~'+p.hours+' h including transfers. Check in. '+(p.hours<=5?'Evening · '+highlights[0]+'.':'Keep the evening free.');
+                if(i===n-1) return (n===2&&p.hours<=5?'Morning · '+(highlights[1]||p.highlights)+'. ':'')+'Check out and return to Hyderabad · allow ~'+p.hours+' h.';
+                if(p.destination==='Leh'&&i===1) return 'Keep this day free for acclimatisation in Leh.';
+                const k=i-1-(p.destination==='Leh'?1:0)+(p.hours<=5?1:0);
+                if(k>=highlights.length+activities.length) return 'Flexible day in '+p.destination+' · Add a neighbourhood, rest day or confirmed excursion.';
+                const stop=k<highlights.length?highlights[k]:activities[(k-highlights.length)%activities.length];
+                const late=activities[(i+1)%activities.length];
+                return 'Morning · '+stop+'. Afternoon · '+(stop===late?'Rest or revisit a favourite place':late)+'.';
+            });
+        }
+        function fillDraft(id){
+            const t=findTripById(id),p=places[Number(byId('draft-place').value)];
+            if(!p) return showToast('Choose a destination for the draft');
+            let changed=0;
+            draftDays(p,tripDays(t)).forEach((text,i)=>{
+                const field=byId('day-'+i);
+                if(!field.value.trim()){field.value=text;changed++;}
+            });
+            if(changed) journeyDirty=true;
+            showToast(changed?'Draft added · review and save trip':'All days already have plans');
+        }
+        async function serviceData(url){
+            const hit=serviceCache.get(url);
+            if(hit && Date.now()-hit.time<1800000) return hit.data;
+            const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),15000);
+            try{
+                const response=await fetch(url,{signal:abort.signal,referrerPolicy:'no-referrer',credentials:'omit'});
+                if(!response.ok) throw Error('Service error');
+                const data=await response.json();
+                if(data.error) throw Error('Service error');
+                if(serviceCache.size>=12) serviceCache.delete(serviceCache.keys().next().value);
+                serviceCache.set(url,{time:Date.now(),data});
+                return data;
+            }finally{clearTimeout(timer);}
+        }
+        function weatherUrl(p,history,year){
+            const common='?latitude='+p.lat+'&longitude='+p.lon+'&daily=temperature_2m_max,temperature_2m_min,';
+            return history?'https://archive-api.open-meteo.com/v1/archive'+common+'precipitation_sum&timezone=auto&start_date='+(year-5)+'-01-01&end_date='+(year-1)+'-12-31':
+                'https://api.open-meteo.com/v1/forecast'+common+'precipitation_probability_max&timezone=auto&forecast_days=16';
+        }
+        function dailyRows(d,history){
+            const field=history?'precipitation_sum':'precipitation_probability_max';
+            return d.time.map((date,i)=>({date,hi:d.temperature_2m_max[i],lo:d.temperature_2m_min[i],rain:d[field][i]}))
+                .filter(r=>calendarDate(r.date)&&[r.hi,r.lo,r.rain].every(Number.isFinite));
+        }
+        function climateRows(rows,dates){
+            const months=[...new Set(dates.map(d=>d.slice(5,7)))];
+            return months.map(m=>{
+                const sample=rows.filter(r=>r.date.slice(5,7)===m);
+                if(!sample.length) return null;
+                const mean=k=>Math.round(sample.reduce((a,b)=>a+b[k],0)/sample.length);
+                return {label:parseISO('2027-'+m+'-01').toLocaleString('en',{month:'long'}),lo:mean('lo'),hi:mean('hi'),
+                    rain:Math.round(sample.filter(r=>r.rain>=1).length*100/sample.length)};
+            }).filter(Boolean);
+        }
+        async function weatherReport(history){
+            const context=guide,{p,start,end}=context,el=byId(history?'climate-out':'weather-out');
+            const year=Number(todayIndia().slice(0,4));
+            el.textContent='Loading Open-Meteo data…';
+            try{
+                const data=await serviceData(weatherUrl(p,history,year));
+                if(guide!==context) return;
+                const rows=dailyRows(data.daily,history),dates=getDateRangeArray(start,end);
+                if(!rows.length) throw Error();
+                const matches=history?climateRows(rows,dates):rows.filter(r=>r.date>=start&&r.date<=end);
+                if(!matches.length){
+                    el.textContent='Your dates are outside the available forecast ('+rows[0].date+' – '+rows.at(-1).date+'). Use historical weather below.';
+                    return;
+                }
+                const label=history?'Monthly averages · '+(year-5)+'–'+(year-1)+' · Wet days had ≥1 mm of precipitation.':
+                    'Forecast covers '+matches.length+' of '+dates.length+' trip days · destination local dates.';
+                el.innerHTML='<p>'+label+'</p>'+matches.map(r=>`<div class="data-row"><b>${r.label||r.date}</b><span>${Math.round(r.lo)}–${Math.round(r.hi)} °C</span><span>${r.rain}% ${history?'wet days':'precip. chance'}</span></div>`).join('');
+            }catch{if(guide===context) el.textContent='Weather data unavailable. Check your connection and retry.';}
+        }
+        function convertQuote(rates,code,amount,reverse){
+            const q=rates.find(r=>r.quote===code&&r.base==='INR'&&Number.isFinite(r.rate)&&r.rate>0&&calendarDate(r.date));
+            if(!q) throw Error();
+            return (reverse?'INR ':code+' ')+(reverse?amount/q.rate:amount*q.rate).toLocaleString('en-IN',{maximumFractionDigits:2})+' · Rate date '+q.date;
+        }
+        async function convertCurrency(){
+            const context=guide,el=byId('exchange-out'),amount=byId('guide-amount').valueAsNumber;
+            const code=byId('guide-currency').value,reverse=byId('reverse-rate').checked;
+            if(!money(amount)) return el.textContent='Enter a non-negative amount.';
+            el.textContent='Checking reference rate…';
+            try{
+                const rates=await serviceData('https://api.frankfurter.dev/v2/rates?base=INR&quotes='+currencies.join(','));
+                if(guide===context && code===byId('guide-currency').value && reverse===byId('reverse-rate').checked && amount===byId('guide-amount').valueAsNumber)
+                    el.textContent=convertQuote(rates,code,amount,reverse);
+            }catch{if(guide===context) el.textContent='Rate unavailable. Check your connection and retry.';}
+        }
+        // Explicit file transfers only. No background writes, account tokens or third-party storage.
+        let linkedCopy=null;
+        async function writeLinked(handle,previous){
+            const current=await (await handle.getFile()).text();
+            if(current!==previous) throw Error('File changed. Reopen it before saving.');
+            const text=JSON.stringify(state,null,2);
+            const stream=await handle.createWritable();
+            try{await stream.write(text);await stream.close();}
+            catch(err){await stream.abort().catch(()=>{});throw err;}
+            linkedCopy={handle,text};
+            byId('copy-status').textContent='Saved '+handle.name+' · '+new Date().toLocaleTimeString();
+        }
+        async function fileTransfer(action){
+            const status=byId('copy-status');
+            const types=[{description:'Away backup',accept:{'application/json':['.json']}}];
+            try{
+                if(action==='share'){
+                    const file=new File([JSON.stringify(state,null,2)],'Away-2027.json',{type:'application/json'});
+                    if(!navigator.canShare?.({files:[file]})) return downloadPlan();
+                    await navigator.share({files:[file]});return;
+                }
+                if(action==='new'){
+                    const handle=await window.showSaveFilePicker({suggestedName:'Away-2027.json',types});
+                    if((await handle.getFile()).size) return status.textContent='Choose a new filename to keep the existing file intact.';
+                    await writeLinked(handle,'');
+                }else if(action==='open'){
+                    const [handle]=await window.showOpenFilePicker({types});
+                    const text=await (await handle.getFile()).text();
+                    const next=validate(JSON.parse(text));
+                    if(!confirm('Replace this device’s saved plan with '+allBoard(next).length+' trip entries from '+handle.name+'? '+issues(next).join(' '))) return;
+                    persist(next);
+                    state=next;linkedCopy={handle,text};storageBlocked=false;notice='';
+                    shortlist=[];scenarios=[];tripRange=null;guide=null;editing=null;
+                    refreshTrips();switchTab('home');
+                    status.textContent='Loaded '+handle.name;
+                }else if(action==='save'&&linkedCopy){
+                    if(!confirm('Update '+linkedCopy.handle.name+' with this device’s saved plan, including private trip details?')) return;
+                    await writeLinked(linkedCopy.handle,linkedCopy.text);
+                }
+                byId('push-copy').disabled=!linkedCopy;
+            }catch(e){
+                if(e.name!=='AbortError') status.textContent=e.message?.startsWith('File changed')?e.message:'Could not complete transfer. Check the file and folder permissions.';
+            }
+        }
         const categories=['Return transport','Stay','Meals','Local travel','Activities','Other'];
         const fundDefaults={limit:240000,opening:30000,monthly:15000,unit:20000,enabled:false};
         const styles={Economy:0.75,Comfort:1,Premium:1.6};
@@ -1528,6 +1932,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 byId('depart').value=start;
                 byId('return-date').value=end;
             }
+            shown=6;
             switchTab('finder');
             byId('finder-back').hidden=!byId('applied').innerHTML && !scenarios.length;
         }
@@ -1558,6 +1963,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 <p>Return transport ${price(p.fare)} + ${price(p.daily)} × ${tripRange.days} days for stay, meals and local travel.</p>
                 <a href="${escapeText(p.url)}" target="_blank" rel="noopener noreferrer">Travel reference ↗</a>
                 </details>
+                <button class="guide-link" onclick="openGuide(${p.id},tripRange.start,tripRange.end)">Map, weather &amp; travel guide →</button>
                 <div class="place-actions"><button aria-pressed="${selected}" onclick="comparePlace(${p.id})">${selected?'Remove':'Compare +'}</button>
                 <button onclick="choosePlace(${p.id})" ${tripRange.block?'disabled':''}>Add trip</button></div></article>`;
         }
@@ -1740,6 +2146,9 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 <div class="opt-controls"><label>Trip status<select id="j-status">${selectList(stages,j.status)}</select></label>
                 <label>Leave approval<select id="j-leave">${selectList(approvals,j.leave)}</select></label></div>
                 <h3>Day by day</h3>
+                <label>Draft destination<select id="draft-place"><option value="-1">Choose a place</option>${places.map(p=>`<option value="${p.id}" ${matchingPlace(t)?.id===p.id?'selected':''}>${p.destination}</option>`).join('')}</select></label>
+                <button class="find-link" type="button" onclick="fillDraft('${id}')">Fill empty days</button>
+                <p>Review this suggested schedule before saving. Existing entries stay untouched.</p>
                 ${tripDays(t).map((d,i)=>`<label class="dayline">Day ${i+1} · ${fmtShort(d)}<textarea rows="2" id="day-${i}" placeholder="Times, stops, meals or meeting points">${escapeText(j.days[i]||'')}</textarea></label>`).join('')}
                 <h3>Reservations</h3><p>References are saved locally and included in JSON backups. Avoid payment details and identity numbers.</p>
                 <div id="bookings">${j.bookings.map(bookingRow).join('')}</div>
@@ -2621,6 +3030,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                         </div>
                         <div class="journey-actions">
                           <button class="find-link" onclick="manageTrip('${t.id}')">Manage trip</button>
+                          <button onclick="tripGuide('${t.id}')">Travel guide</button>
                           <button onclick="addKit('${t.id}')">Add packing suggestions</button>
                           <button onclick="exportBook('${t.id}',true)">Print / PDF</button>
                           <button onclick="exportBook('${t.id}')">Offline copy</button>
@@ -2994,19 +3404,23 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                 if(!confirm('Discard unsaved trip changes?')) return;
                 journeyDirty=false;
             }
+            if(tabName==='transfer') byId('linked-controls').hidden=!(window.showOpenFilePicker && window.showSaveFilePicker);
+            if(tabName!=='guide') byId('guide-map').innerHTML='';
             if(tabName==='board') renderTripBoard();
             if(tabName==='fund') renderFund();
             if(tabName==='optimise') comparePlans();
-            if(tabName==='finder') renderFinder();
+            if(tabName==='finder') renderFinder(false);
             byId('settings').open = false;
             byId('balance').classList.toggle('hidden',tabName==='home');
             closeSuggestionDrawer();
             window.scrollTo?.(0,0);
             document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const section=tabName==='guide'?(guide?.tripId?'board':'planner'):
+                ({optimise:'home',finder:'planner',journey:'board',fund:'board',transfer:'home'})[tabName]||tabName;
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':['fund','journey'].includes(tabName)?'board':tabName==='fund'?'board':tabName));
-                if (btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':['fund','journey'].includes(tabName)?'board':tabName)) btn.setAttribute('aria-current','page');
+                btn.classList.toggle('active', btn.dataset.tab === section);
+                if(btn.dataset.tab===section) btn.setAttribute('aria-current','page');
                 else btn.removeAttribute('aria-current');
             });
             window.lucide?.createIcons();

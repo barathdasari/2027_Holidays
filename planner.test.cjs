@@ -16,7 +16,7 @@ const classes = () => {
 const document = {
     body:{classList:classes()},
     querySelectorAll: selector => selector === '.tab-view'
-        ? ['home','calendar','planner','board','vault','optimise','finder','fund','journey'].map(tab=>document.getElementById('view-'+tab)) : [],
+        ? ['home','calendar','planner','board','vault','optimise','finder','fund','journey','guide','transfer'].map(tab=>document.getElementById('view-'+tab)) : [],
     getElementById(id) {
         if (!elements.has(id)) elements.set(id, {
             addEventListener(){},classList:classes(), style:{}, value:''
@@ -276,6 +276,45 @@ vm.runInContext(`(async () => {
     assert(byId('journey-form').innerHTML.includes('Day 6'));
     renderTripBoard();
     assert(byId('history-count').textContent.includes('5.0/5'));
+    for(const p of places){
+        assert(Number.isFinite(p.lat)&&Math.abs(p.lat)<90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<180);
+        assert(p.currency==='INR'||currencies.includes(p.currency));
+        assert(mapUrl(p).includes('marker='+p.lat+','+p.lon));
+        const links=searchLinks(p,'2027-01-01','2027-01-03');
+        assert(links.includes('2027-01-03')&&links.includes('api=1'));
+        for(const len of [1,2,3,5,9,30]){
+            const itinerary=draftDays(p,yearDates.slice(0,len));
+            assert.equal(itinerary.length,len);
+            assert(itinerary.every(day=>day&&!day.includes('undefined')));
+        }
+    }
+    const sg=places.find(p=>p.destination==='Singapore');
+    assert.equal(sg.currency,'SGD');
+    openGuide(sg.id,'2027-01-01','2027-01-03');
+    assert(byId('guide-draft').innerHTML.includes('Marina Bay'));
+    assert(byId('guide-links').innerHTML.includes('booking.com'));
+    assert(byId('guide-prep').innerHTML.includes('passport'));
+    loadMap();
+    assert(byId('guide-map').innerHTML.includes('openstreetmap.org'));
+    byId('draft-place').value=String(sg.id);
+    byId('day-0').value='My own route';
+    byId('day-1').value='';
+    fillDraft(past.id);
+    assert.equal(byId('day-0').value,'My own route');
+    assert(byId('day-1').value.includes('Marina Bay'));
+    const dr=dailyRows({time:['2025-01-01','2025-01-02','2025-02-02'],temperature_2m_min:[16,18,null],temperature_2m_max:[25,29,30],precipitation_sum:[0,5,1]},true);
+    assert.equal(dr.length,2);
+    assert.deepEqual(climateRows(dr,['2027-01-12']),[{label:'January',lo:17,hi:27,rain:50}]);
+    const sampleRates=[{base:'INR',quote:'SGD',rate:0.02,date:'2026-12-22'}];
+    assert(convertQuote(sampleRates,'SGD',100,false).startsWith('SGD 2 '));
+    assert(convertQuote(sampleRates,'SGD',2,true).startsWith('INR 100 '));
+    assert.throws(()=>convertQuote(sampleRates,'USD',1,false));
+    let writes=0;
+    const mockFile={name:'test.json',getFile:async()=>({text:async()=>'old'}),createWritable:async()=>({write:async()=>writes++,close:async()=>{}})};
+    await assert.rejects(writeLinked(mockFile,'changed'),/File changed/);
+    assert.equal(writes,0);
+    await writeLinked(mockFile,'old');
+    assert.equal(writes,1);
     state=original;
     localStorage.setItem(KEY,'broken');
     assert.equal(loadPlan().selected.length,0);
