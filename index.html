@@ -327,13 +327,13 @@ body input,body textarea{font-size:16px!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Brush lettering for the signature, condensed type for places. */
-.brand,.hero h1 span{
+.hero h1 span{
     font-family:Caveat,"Segoe Print",cursive;
     font-weight:700;letter-spacing:-.035em;
 }
-.brand{font-size:42px;line-height:1}
+.brand{font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.035em}
 .brand small{letter-spacing:.1em}
-.hero h1,.rowtitle h2,.post b,body .trip-card h3,.tab-view h2,#modal-title,#drawer-range{
+.hero h1,.rowtitle h2,.tab-view h2,#drawer-range{
     font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     font-weight:700;letter-spacing:-.015em;line-height:1.08;
 }
@@ -347,8 +347,12 @@ body input,body textarea{font-size:16px!important}
     border-top:.045em solid #ffad78;border-radius:60%;transform:rotate(2deg);
 }
 .rowtitle h2,.tab-view h2{font-size:32px}
-.post b,body .trip-card h3{font-size:29px;margin-bottom:8px}
-#modal-title,#drawer-range{font-size:28px}
+.post b,body .trip-card h3,#board-content h3,#modal-title,#suggestion-drawer h4{
+    font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.025em;
+    margin-bottom:6px;overflow-wrap:anywhere;
+}
+#drawer-range{font-size:28px}
 body button.font-heading,body .trip-card span.font-heading,body .trip-card p.font-heading,
 body .tab-view th.font-heading,body #calendar-grid .font-heading{
     font-family:"DM Sans",system-ui,sans-serif;
@@ -356,10 +360,10 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 #calendar-grid .font-heading{font-size:16px}
 .metrics b{font-weight:700;letter-spacing:-.035em}
 @media(max-width:800px){
-    .brand{font-size:36px}
+    .brand{font-size:26px}
     .hero h1{font-size:clamp(38px,11vw,60px)}
     .rowtitle h2,.tab-view h2{font-size:26px}
-    .post b,body .trip-card h3{font-size:26px}
+    .post b,body .trip-card h3,#board-content h3,#modal-title,#suggestion-drawer h4{font-size:19px}
 }
 </style>
 </head>
