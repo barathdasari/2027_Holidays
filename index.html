@@ -383,6 +383,26 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 #view-optimise li{padding:12px 0;border-top:1px solid var(--line)}
 #view-optimise small{font-size:13px}
 .cal-day.bridge-day{box-shadow:inset 0 0 0 2px #c57b35}
+#view-finder{font-size:14px;line-height:1.55}
+#view-finder select{display:block;padding:11px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-top:5px;font-size:16px}
+#view-finder summary,#view-finder a{color:var(--accent);padding-left:0;text-decoration:underline}
+#matches,#compare-places:not(:empty){margin-top:26px;scroll-margin-top:95px}
+#matches>p,.destination p{margin:8px 0 15px;color:var(--dim)}
+.destination{padding:19px;display:flex;flex-direction:column;min-width:0}
+.destination h3{font:600 28px "Barlow Condensed",sans-serif;margin-top:10px}
+.destination .reason{padding:10px;border-radius:12px;background:var(--mist);color:var(--ink)}
+.place-line,.place-actions{display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap}
+.place-line strong{color:var(--accent)}
+.place-actions{margin-top:auto;padding-top:14px}
+.place-actions button,.more-places,.find-link{padding:10px 16px;font-weight:600;border-radius:25px;color:var(--paper);background:var(--accent)}
+.place-actions button:first-child{background:var(--mist);color:var(--accent)}
+.place-actions button:disabled{opacity:.45;cursor:default}
+.side-by-side{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(245px,80%),1fr);gap:12px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x proximity}
+.side-by-side article{scroll-snap-align:start}
+.more-places{margin:18px auto;display:block}
+#finder-info{font-weight:600}
+#view-optimise li button.find-link{display:block;background:var(--mist);color:var(--accent)}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -449,6 +469,27 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
   <div id="picks"></div>
  </section>
  <div id="balance" class="hidden"></div>
+<section id="view-finder" class="tab-view hidden">
+ <div class="paper opt-box">
+  <div class="rowtitle"><h2>Where can we go?</h2><button id="finder-back" onclick="switchTab('optimise')">Leave optimiser →</button></div>
+  <p>From Hyderabad · 110 destinations · Estimates for two people</p>
+  <div class="opt-controls" oninput="renderFinder()">
+   <label>Depart<input type="date" id="depart" min="2027-01-01" max="2027-12-31" value="2027-01-01"></label>
+   <label>Return<input type="date" id="return-date" min="2027-01-01" max="2027-12-31" value="2027-01-03"></label>
+   <label>Budget for two (₹)<input type="number" min="1" step="1000" value="40000" id="pair-budget"></label>
+   <label>Preferred style<select id="interest"><option>Any</option><option>Coast</option><option>Heritage</option><option>Hills</option><option>Wildlife</option><option>Culture</option><option>City</option><option>Nature</option></select></label>
+   <label>Region<select id="scope"><option value="all">All destinations</option><option value="india">India</option><option value="abroad">International</option></select></label>
+   <label>Find a place<input id="place-query" type="search" placeholder="City, state or country"></label>
+  </div>
+  <label><input type="checkbox" id="fits" onchange="renderFinder()"> Only show trips within budget and suggested duration</label>
+  <p id="finder-info" role="status"></p>
+  <details><summary>How to read these estimates</summary>
+   Planning assumptions, December 2026. Travel times include approximate transfers from Hyderabad. Usable days subtract both journeys at 16 waking hours per day. Prices include estimated transport and daily expenses for two, excluding visas, entry fees, insurance and shopping. Verify fares, connections, permits and seasonal access before booking. Travel references give destination background. Scores and budgets are planner estimates, not live quotes or forecasts.
+  </details>
+ </div>
+ <div id="compare-places"></div><div id="matches"></div>
+</section>
+
 <section id="view-optimise" class="tab-view hidden">
  <div class="paper opt-box">
   <div class="rowtitle"><h2>Leave optimiser</h2><button onclick="jumpMonth(-1)">Calendar →</button></div>
@@ -512,6 +553,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
         <!-- TAB 2: SUGGESTED TRIPS -->
         <section id="view-planner" class="tab-view hidden">
             <div class="rowtitle"><h2>Explore trips</h2></div>
+            <button class="paper opt-link" onclick="openFinder()"><span><b>Destination finder</b>Compare 110 places for your dates and budget</span><em>↗</em></button>
             <!-- Calm Toolbar: Filter Pills + Subtle Actions -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
                 <div id="filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -715,6 +757,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
                     <span class="text-[11px] font-heading font-medium uppercase tracking-wider text-muted">Matched Trips from Hyderabad</span>
                     <span id="drawer-season-badge" class="text-[11px] font-heading font-medium bg-sage-soft text-sage px-2 py-0.5 rounded-full border border-sage/20"></span>
                 </div>
+                <button class="find-link mb-4" id="drawer-finder">Compare destinations for these dates →</button>
                 <div id="drawer-suggestions" class="space-y-3">
                     <!-- Populated by JS -->
                 </div>
@@ -1145,6 +1188,220 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
         };
 
         // --- Persistent State: Starts COMPLETELY EMPTY (0 PTO, 0 FL, 0 Trips) ---
+        // The catalogue stores one-way hours, return transport for two and daily costs in INR thousands.
+        const routeLabels={R:'Road',T:'Rail + transfers',F:'Flight + local transfer',C:'Flight + onward travel',I:'International flights + transfers'};
+        const places=`Warangal|Telangana|Heritage|R3|2|3|3|Kakatiya gateways and Thousand Pillar Temple|10-3|https://www.tourism.telangana.gov.in/destinations/warangal
+Bidar|Karnataka|Heritage|R4|2|4|3|Fort ramparts and Bidri craft|10-2|https://bidar.nic.in/en/tourism/
+Ananthagiri Hills|Vikarabad|Nature|R2|2|3|3|Forest walks near Vikarabad|9-2|https://www.tourism.telangana.gov.in/page/vikarabad
+Nagarjuna Sagar|Telangana|Nature|R4|2|4|3|Reservoir views and island museum|9-2|https://www.trawell.in/telangana/nagarjuna-sagar
+Srisailam|Andhra Pradesh|Culture|R6|3|6|3|Temple town and Nallamala hills|10-2|https://www.makemytrip.com/tripideas/srisailam/best-time-to-visit
+Gandikota|Andhra Pradesh|Nature|R7|3|7|3|Pennar gorge and fort walls|10-2|https://www.tourtravelworld.com/blog/things-to-do-in-gandikota.htm
+Hampi|Karnataka|Heritage|R8|3|8|4|Vijayanagara ruins and boulder trails|10-2|https://karnatakatourism.org/en/destinations/hampi/
+Badami|Karnataka|Heritage|R9|4|9|4|Rock-cut caves and Agastya lake|10-3|https://www.trawell.in/karnataka/badami
+Bijapur|Karnataka|Heritage|R7|3|7|3|Gol Gumbaz and Ibrahim Rauza|10-2|https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/vijayapura-bijapur/gol-gumbaz.html
+Bhongir|Telangana|Heritage|R2|2|2|3|Hilltop fort and rock landscapes|9-2|https://www.incredibleindia.gov.in/en/trips/trip-listing/exploring-bhongir
+Karimnagar|Telangana|Culture|R4|2|4|3|Elgandal Fort and Lower Manair Dam|10-3|https://www.trawell.in/telangana/karimnagar
+Nizamabad|Telangana|Nature|R4|2|4|3|Alisagar gardens and reservoir|10-3|https://www.tourism.telangana.gov.in/destinations/nizamabad
+Basar|Telangana|Culture|T5|2|3|3|Saraswati temple on the Godavari|10-3|https://www.tourism.telangana.gov.in/attractions/basara
+Adilabad|Telangana|Nature|R6|3|6|3|Kuntala and Pochera waterfall country|9-2|https://tourism.telangana.gov.in/destinations/adilabad
+Bhadrachalam|Telangana|Culture|R7|3|7|3|Rama temple and Godavari riverfront|10-3|https://www.makemytrip.com/tripideas/bhadrachalam/best-time-to-visit
+Kurnool|Andhra Pradesh|Heritage|R5|3|5|3|Konda Reddy Fort and Oravakallu rocks|10-3|https://www.incredibleindia.gov.in/en/andhra-pradesh/kurnool/konda-reddy-fort
+Mantralayam|Andhra Pradesh|Culture|T7|3|4|3|Raghavendra Math and Tungabhadra ghats|10-2|https://www.raahzo.com/city/mantralayam/best-time-to-visit
+Vijayawada|Andhra Pradesh|Culture|T6|3|4|4|Krishna river and Undavalli caves|10-2|https://www.trawell.in/andhra/vijayawada
+Visakhapatnam|Andhra Pradesh|Coast|F5|4|15|5|Rushikonda and submarine museum|10-2|https://www.incredibleindia.gov.in/en/andhra-pradesh/visakhapatnam
+Araku Valley|Andhra Pradesh|Hills|C9|4|21|4|Coffee plantations and Borra caves|9-2|https://www.cntraveller.in/story/best-time-to-visit-araku-valley/
+Tirupati|Andhra Pradesh|Culture|F5|3|15|4|Tirumala and temple architecture|10-3|https://answers.nuego.in/best-time-to-visit-tirupati/
+Lepakshi|Andhra Pradesh|Heritage|R9|3|9|3|Veerabhadra temple murals and Nandi|10-3|https://www.incredibleindia.gov.in/en/rural-tourism/lepakshi
+Bengaluru|Karnataka|City|F5|3|14|5|Lalbagh and neighbourhood cafés|10-2|https://karnatakatourism.org/en/destinations/bengaluru/
+Mysuru|Karnataka|Heritage|C8|4|19|5|Palace interiors and Chamundi Hill|10-3|https://karnatakatourism.org/en/posts/weather-and-best-time/
+Coorg|Karnataka|Hills|C11|5|25|6|Coffee estates and Abbey Falls|10-3|https://karnatakatourism.org/en/destinations/coorg/
+Chikmagalur|Karnataka|Hills|C11|5|25|5|Mullayanagiri and coffee trails|10-3|https://karnatakatourism.org/en/destinations/chikkamagalur/
+Kabini|Karnataka|Wildlife|C10|4|25|12|Reservoir and Nagarahole safaris|10-2|https://www.stayvista.com/blog/best-time-to-visit-kabini/
+Gokarna|Karnataka|Coast|C9|4|21|5|Om Beach and coastal walks|10-2|https://karnatakatourism.org/en/destinations/gokarna/
+Udupi|Karnataka|Coast|C7|4|20|4|Malpe Beach and Krishna temple|10-3|https://karnatakatourism.org/en/destinations/udupi-2/
+Mangaluru|Karnataka|Coast|F5|3|18|4|Panambur and coastal cuisine|10-2|https://karnatakatourism.org/en/destinations/mangaluru/
+Goa|India|Coast|F5|4|18|7|Old Goa churches and beach villages|11-3|https://goa-tourism.com/weather-of-goa/
+Mumbai|Maharashtra|City|F5|3|16|7|Art Deco promenade and Colaba|10-2|https://www.incredibleindia.gov.in/en/trips/trip-listing/mumbai-marvels-journey
+Pune|Maharashtra|City|F5|3|15|5|Shaniwar Wada and old-city food|10-2|https://www.incredibleindia.gov.in/en/maharashtra/pune/top-10-things-to-do-in-pune
+Lonavala|Maharashtra|Hills|C8|4|20|6|Western Ghats viewpoints and Karla caves|7-2|https://maharashtratourism.gov.in/nature/lonavala/
+Mahabaleshwar|Maharashtra|Hills|C9|4|23|6|Venna Lake and valley viewpoints|7-2|https://maharashtratourism.gov.in/nature/mahabaleshwar/
+Aurangabad|Maharashtra|Heritage|T11|4|6|4|Ellora and Ajanta day trips|10-2|https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/states/maharashtra/top-attraction-and-destinations/aurangabad-city.html
+Shirdi|Maharashtra|Culture|T14|3|6|4|Sai Baba shrine and pilgrimage town|10-3|https://maharashtratourism.gov.in/temple/shirdi/
+Tadoba|Maharashtra|Wildlife|T9|4|9|10|Tiger reserve and forest drives|10-3|https://maharashtratourism.gov.in/wildlife/tadoba-andhari-tiger-reserve/
+Chennai|Tamil Nadu|City|F5|3|15|5|Marina Beach and Mylapore|11-3|https://www.incredibleindia.gov.in/en/trips/trip-listing/chennai-chronicles-5-days
+Puducherry|India|Coast|C9|4|22|5|French Quarter and seaside promenade|11-3|https://www.incredibleindia.gov.in/en/trips/trip-listing/quick-puducherry-getaway
+Mahabalipuram|Tamil Nadu|Heritage|C7|3|19|5|Shore Temple and stone reliefs|11-3|https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/mamallapuram.html
+Ooty|Tamil Nadu|Hills|C9|4|23|6|Mountain railway and botanical gardens|10-5|https://www.skyscanner.co.in/destinations/advice/the-best-time-to-visit-ooty
+Coonoor|Tamil Nadu|Hills|C9|4|23|5|Tea estates and Sim’s Park|10-5|https://www.trawell.in/tamilnadu/coonoor
+Kodaikanal|Tamil Nadu|Hills|C10|5|26|6|Lake walks and Coaker’s Walk|10-5|https://www.cntraveller.in/story/the-best-time-to-visit-kodaikanal/
+Madurai|Tamil Nadu|Culture|F6|3|20|4|Meenakshi temple and palace|11-3|https://www.incredibleindia.gov.in/en/trips/trip-listing/unravelling-madurai-s-cultural-and-historical-threads
+Rameswaram|Tamil Nadu|Culture|C10|4|26|4|Pamban coast and Dhanushkodi|11-3|https://www.sostravelhouse.com/travelogue/tourist-places-to-visit-in-rameshwaram
+Kanyakumari|Tamil Nadu|Coast|C9|4|24|4|Cape sunrise and rock memorial|10-3|https://www.nativeplanet.com/travel-guide/kanyakumari-travel-guide-explore-the-top-tourist-spots-local-food-restaurants-to-try-in-kanyak-025087.html
+Thanjavur|Tamil Nadu|Heritage|C8|4|22|4|Brihadisvara temple and bronze art|11-3|https://www.makemytrip.com/tripideas/places/thanjavur
+Kochi|Kerala|City|F6|3|18|5|Fort Kochi and Mattancherry|11-3|https://www.keralatourism.org/faq/20-things-to-know-before-you-visit-kerala
+Munnar|Kerala|Hills|C10|5|26|6|Tea slopes and Eravikulam|10-5|https://www.roughguides.com/india/kerala/munnar/
+Alleppey|Kerala|Nature|C8|4|22|7|Backwater canals and village boats|10-2|https://www.veenaworld.com/blog/best-time-to-visit-alleppey
+Varkala|Kerala|Coast|C8|4|23|5|Cliff walks and beaches|10-2|https://www.cntraveller.in/story/the-best-time-to-visit-varkala/
+Wayanad|Kerala|Hills|C10|5|25|6|Edakkal caves and spice farms|10-5|https://www.keralatourism.org/destination/wayanad-district/373/?trk=public_post_comment-text
+Thekkady|Kerala|Wildlife|C11|5|27|7|Periyar lake and forest walks|10-2|https://www.keralatourism.holiday/destinations/idukki/thekkady
+Kovalam|Kerala|Coast|C7|4|22|6|Lighthouse Beach and coastal sunsets|10-3|https://www.incredibleindia.gov.in/en/kerala/kovalam
+Jaipur|Rajasthan|Heritage|F6|4|20|6|Amber Fort and old-city bazaars|11-3|https://www.incredibleindia.gov.in/en/trips/trip-listing/a-royal-getaway-in-jaipur
+Udaipur|Rajasthan|Heritage|F7|4|24|7|Lake Pichola and City Palace|11-3|https://www.incredibleindia.gov.in/en/rajasthan/udaipur
+Jodhpur|Rajasthan|Heritage|F7|4|24|6|Mehrangarh and blue lanes|11-3|https://www.jodhpuronline.in/guide/tourism-in-jodhpur
+Jaisalmer|Rajasthan|Nature|C11|5|32|7|Desert dunes and living fort|11-3|https://www.incredibleindia.gov.in/en/rajasthan/jaisalmer
+Ranthambore|Rajasthan|Wildlife|C10|4|27|10|Tiger safaris and historic fort|11-3|https://www.safarirajasthan.com/blog/ranthambore-travel-guide
+Pushkar|Rajasthan|Culture|C9|4|25|5|Lake ghats and temple lanes|11-3|https://www.sterlingholidays.com/destination/pushkar
+Ahmedabad|Gujarat|Heritage|F6|3|18|5|Pol neighbourhoods and Sabarmati|10-3|https://www.incredibleindia.gov.in/en/gujarat/top-5-experiences-in-ahmedabad-you-must-not-miss
+Bhuj|Gujarat|Culture|C10|5|28|6|Kutch textiles and salt desert|11-3|https://www.incredibleindia.gov.in/en/gujarat/bhuj
+Dwarka|Gujarat|Culture|C11|4|28|5|Dwarkadhish temple and Arabian Sea|10-3|https://www.incredibleindia.gov.in/en/trips/trip-listing/explore-the-divine-realm-of-dwarka
+Delhi|India|City|F6|4|19|6|Humayun’s Tomb and Chandni Chowk|10-3|https://www.incredibleindia.gov.in/en/destinations/delhi
+Agra|Uttar Pradesh|Heritage|C10|4|24|5|Taj Mahal and Agra Fort|10-3|https://www.incredibleindia.gov.in/en/uttar-pradesh/agra
+Varanasi|Uttar Pradesh|Culture|F6|4|20|5|Ganga ghats and silk weaving|10-3|https://www.lonelyplanet.com/articles/guide-to-varanasi
+Lucknow|Uttar Pradesh|City|F6|3|20|5|Bara Imambara and Awadhi food|10-3|https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/lucknow.html
+Amritsar|Punjab|Culture|F7|4|24|5|Golden Temple and old-city kitchens|10-3|https://www.cntraveller.in/story/best-time-to-visit-amritsar/
+Khajuraho|Madhya Pradesh|Heritage|C10|4|28|5|Chandela temple sculptures|11-3|https://www.mptourism.com/jain-temples-of-khajuraho-madhya-pradesh-india.html
+Bhopal|Madhya Pradesh|City|F6|4|19|4|Upper Lake and Sanchi excursion|9-2|https://www.mptourism.com/destination-bhopal.php/tourist-guide/tourist-guide/adventure.php
+Indore|Madhya Pradesh|City|F6|3|18|4|Sarafa and Rajwada|9-2|https://www.mptourism.com/destination-indore.php
+Ujjain|Madhya Pradesh|Culture|C8|3|21|4|Mahakaleshwar and Shipra ghats|10-3|https://www.mptourism.com/destination-ujjain.php/ac-ujjain/tourist-guide/destination-ujjain.php
+Kolkata|West Bengal|City|F6|4|20|5|Tram heritage and riverside markets|10-3|https://www.incredibleindia.gov.in/en/west-bengal/kolkata/best-places-to-visit-in-kolkata
+Bhubaneswar|Odisha|Heritage|F5|3|17|4|Kalinga temples and Udayagiri caves|10-2|https://odishatourism.gov.in/en/destinations/bhubaneswar
+Puri|Odisha|Coast|C7|4|21|5|Sea promenade and Konark excursion|10-3|https://odishatourism.gov.in/en/destinations/puri
+Port Blair|Andaman|Coast|F8|5|32|7|Cellular Jail and island excursions|10-5|https://www.lonelyplanet.com/articles/first-time-andaman-islands
+Rishikesh|Uttarakhand|Nature|C9|4|27|5|Ganga banks and foothill walks|10-3|https://www.uttarakhandtourism.gov.in/destination/rishikesh
+Nainital|Uttarakhand|Hills|C13|5|29|6|Lake boating and ridge views|3-6,9-11|https://www.uttarakhandtourism.gov.in/explore/nainital
+Mussoorie|Uttarakhand|Hills|C10|5|28|6|Landour walks and hill views|3-6,9-11|https://www.uttarakhandtourism.gov.in/destination/mussoorie
+Shimla|Himachal Pradesh|Hills|C11|5|29|6|The Ridge and forest walks|3-6,9-11|https://hpshimla.nic.in/general-information/
+Manali|Himachal Pradesh|Hills|C15|6|32|6|Solang Valley and cedar forests|3-6,9-11|https://himachaltourism.gov.in/destination/manali/
+Dharamshala|Himachal Pradesh|Hills|C11|5|32|6|Monasteries and Dhauladhar views|3-6,9-11|https://hpecotourism.com/dharamshala
+Srinagar|Kashmir|Hills|C9|5|34|7|Dal Lake and Mughal gardens|4-9|https://srinagar.nic.in/plan-your-visit/
+Leh|Ladakh|Hills|C10|8|42|9|Monasteries and high-altitude landscapes|6-9|https://www.tourism.ladakh.gov.in/
+Darjeeling|West Bengal|Hills|C10|5|28|6|Tea gardens and toy train|3-6,9-11|https://www.incredibleindia.gov.in/en/west-bengal/darjeeling
+Gangtok|Sikkim|Hills|C11|6|30|6|Monasteries and mountain views|3-6,9-11|https://www.sikkim.gov.in/departments/tourism-civil-aviation-department/before-you-travel
+Shillong|Meghalaya|Hills|C10|5|28|6|Waterfalls and Khasi culture|9-5|https://www.incredibleindia.gov.in/en/meghalaya/shillong/shillong-guide
+Cherrapunji|Meghalaya|Nature|C12|6|31|6|Living root bridges and waterfalls|9-5|https://www.trawell.in/meghalaya/cherrapunji
+Kaziranga|Assam|Wildlife|C11|5|30|8|Rhino habitats and grassland safaris|11-3|https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/kaziranga.html
+Tawang|Arunachal Pradesh|Hills|C24|9|45|7|Mountain passes and monastery|3-6,9-11|https://tawangtourism.in/tawang-trip-advisory/
+Singapore|Singapore|City|I9|5|55|16|Marina Bay and hawker centres|2-4,7-9|https://www.thetripkeeper.com/best-time-to-visit/singapore
+Bangkok|Thailand|City|I8|5|40|9|Grand Palace and canals|11-2|https://www.lonelyplanet.com/articles/best-time-to-visit-bangkok
+Phuket|Thailand|Coast|I9|5|48|11|Island excursions and old town|11-4|https://www.airasia.com/blog/thailand/phuket/best-time-to-visit-phuket/
+Krabi|Thailand|Coast|I12|6|51|10|Limestone cliffs and Railay|11-4|https://www.airasia.com/blog/thailand/krabi/krabi-weather-by-month/
+Bali|Indonesia|Coast|I14|7|68|11|Ubud rice terraces and southern beaches|4-9|https://www.lonelyplanet.com/articles/best-time-to-visit-bali
+Kuala Lumpur|Malaysia|City|I9|4|40|9|Petronas Towers and Batu Caves|5-7,12-2|https://www.visitkualalumpur.my/kuala-lumpur/planning/best-time-to-visit
+Langkawi|Malaysia|Coast|I12|6|53|11|Mangroves and cable car|12-3|https://www.lonelyplanet.com/articles/best-time-to-visit-malaysia
+Dubai|UAE|City|I8|5|48|16|Old Dubai and desert excursions|11-3|https://www.visitdubai.com/plan-your-trip/weather-in-dubai
+Abu Dhabi|UAE|Culture|I8|4|45|15|Grand Mosque and Louvre Abu Dhabi|10-3|https://visitabudhabi.ae/plan-your-trip/article-hub/best-time-to-travel
+Colombo|Sri Lanka|City|I8|4|36|8|Pettah and Galle Face|12-3|https://www.lonelyplanet.com/articles/guide-to-colombo-sri-lanka
+Kandy|Sri Lanka|Culture|I12|5|44|8|Temple of the Tooth and lake|12-3|https://www.booking.com/articles/best-time-to-visit-kandy.en-gb.html
+Malé|Maldives|Coast|I10|5|56|16|City markets and nearby local islands|12-4|https://www.lonelyplanet.com/articles/best-time-to-travel-to-maldives
+Kathmandu|Nepal|Culture|I10|5|44|8|Durbar Square and stupas|3-5,9-11|https://travelercenter.com/nepal/kathmandu/
+Thimphu|Bhutan|Hills|I13|6|65|15|Dzongs and mountain valleys|3-5,9-11|https://travelercenter.com/bhutan/thimphu/
+Hanoi|Vietnam|City|I11|5|50|9|Old Quarter and Hoan Kiem Lake|3-5,9-11|https://visithanoi.hanoi.gov.vn/chi-tiet-diem-den/best-time-to-visit-hanoi
+Da Nang|Vietnam|Coast|I14|6|58|10|Marble Mountains and coastal cafés|1-7|https://vietnam.travel/things-to-do/da-nang-travel-guides/
+Tokyo|Japan|City|I16|8|100|21|Asakusa and Shibuya|3-5,9-11|https://www.lonelyplanet.com/articles/best-time-to-visit-tokyo
+Seoul|South Korea|City|I16|7|95|18|Palaces and street markets|3-5,9-11|https://english.seoul.go.kr/wp-content/uploads/2026/03/seoulguidebook_eng.pdf#page=46
+Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11|https://blog.turkishairlines.com/en/one-city-three-days-istanbul/`.split('\n').map((line,id)=>{
+            const [destination,region,theme,route,min,fare,daily,highlights,months,url]=line.split('|');
+            const ranges=months.split(',').map(r=>r.split('-').map(Number));
+            const season=Array.from({length:12},(_,m)=>m+1).filter(m=>ranges.some(([a,b])=>a<=b?m>=a&&m<=b:m>=a||m<=b));
+            const mode=route[0],hours=Number(route.slice(1));
+            const art={City:'🏙️',Nature:'🌿',Coast:'🌊',Heritage:'🏛️',Culture:'🪷',Hills:'🏔️',Wildlife:'🐾'}[theme];
+            const img='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180"><rect width="300" height="180" fill="#184e49"/><text x="150" y="112" text-anchor="middle" font-size="65">${art}</text></svg>`);
+            return {id,destination,region,theme,mode,hours,min:+min,fare:+fare*1000,daily:+daily*1000,highlights,season,url,img};
+        });
+        function evaluatePlace(place,dates,cap,interest) {
+            const n=dates.length, budget=place.fare+place.daily*n;
+            const usable=Math.max(0,n-place.hours*2/16);
+            const fit=dates.filter(d=>place.season.includes(Number(d.slice(5,7)))).length/n;
+            const parts=[25*fit,25*Math.min(1,n/place.min),20*Math.min(1,cap/budget),20*usable/n,
+                interest==='Any'||place.theme===interest?10:0].map(Math.round);
+            return {...place,budget,usable,fit,parts,score:parts.reduce((a,b)=>a+b,0),enough:n>=place.min,within:budget<=cap};
+        }
+        const price=n=>'₹'+n.toLocaleString('en-IN');
+        let shortlist=[],shown=6,results=[],tripRange=null;
+        function openFinder(start,end) {
+            if(start && end) {
+                byId('place-query').value='';
+                byId('depart').value=start;
+                byId('return-date').value=end;
+            }
+            switchTab('finder');
+            byId('finder-back').hidden=!byId('applied').innerHTML && !scenarios.length;
+        }
+        function rateAll(dates,cap,interest) {
+            return places.map(p=>evaluatePlace(p,dates,cap,interest))
+                .sort((a,b)=>Number(b.enough)-Number(a.enough)||Number(b.within)-Number(a.within)||b.score-a.score||a.budget-b.budget);
+        }
+        function finderCard(p) {
+            const selected=shortlist.includes(p.id);
+            const names=p.season.map(m=>'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]);
+            const caveats=[];
+            if(!p.enough) caveats.push('Allow at least '+p.min+' days');
+            if(!p.within) caveats.push(price(p.budget-tripRange.cap)+' above budget');
+            if(p.fit<1) caveats.push(p.fit?'Partly outside preferred months':'Outside preferred months');
+            if(tripRange.interest!=='Any' && tripRange.interest!==p.theme) caveats.push('Different travel style');
+            if(!caveats.length) caveats.push('Fits your dates, season and budget');
+            return `<article class="paper destination">
+                <div class="place-line"><span>${p.region} · ${p.theme}</span><strong>${p.score}/100</strong></div>
+                <h3>${p.destination}</h3><p>${p.highlights}</p>
+                <b>${price(p.budget)} for two</b>
+                <p>${routeLabels[p.mode]} · ~${p.hours} h each way<br>~${p.usable.toFixed(1)} usable days · ${p.min} days suggested minimum</p>
+                <p class="reason">${caveats.join(' · ')}</p>
+                <details><summary>Why this score?</summary>
+                <p>Season ${p.parts[0]}/25 · Duration ${p.parts[1]}/25 · Budget ${p.parts[2]}/20 · Usable time ${p.parts[3]}/20 · Style ${p.parts[4]}/10</p>
+                <p>Preferred months · ${names.join(', ')}</p>
+                <p>Return transport ${price(p.fare)} + ${price(p.daily)} × ${tripRange.days} days for stay, meals and local travel.</p>
+                <a href="${escapeText(p.url)}" target="_blank" rel="noopener noreferrer">Travel reference ↗</a>
+                </details>
+                <div class="place-actions"><button aria-pressed="${selected}" onclick="comparePlace(${p.id})">${selected?'Remove':'Compare +'}</button>
+                <button onclick="choosePlace(${p.id})" ${tripRange.block?'disabled':''}>Add trip</button></div></article>`;
+        }
+        function comparePlace(id) {
+            if(shortlist.includes(id)) shortlist=shortlist.filter(x=>x!==id);
+            else if(shortlist.length<4) shortlist.push(id);
+            else return showToast('Compare up to four destinations');
+            renderFinder(false);
+            if(shortlist.length) byId('compare-places').scrollIntoView?.({block:'start'});
+        }
+        function renderFinder(reset=true) {
+            if(reset) shown=6;
+            const start=byId('depart').value,end=byId('return-date').value;
+            const cap=Number(byId('pair-budget').value),interest=byId('interest').value;
+            const target=byId('matches'),summary=byId('finder-info');
+            target.innerHTML=byId('compare-places').innerHTML='';
+            tripRange=null;
+            if(!validDay(start)||!validDay(end)||end<start||!money(cap)||cap<=0)
+                return summary.textContent='Choose valid 2027 dates and a positive budget for two.';
+            const dates=getDateRangeArray(start,end);
+            const extra=dates.filter(d=>workday(d)&&!state.ptoDates.includes(d)&&!state.flDates.includes(d));
+            const f=extra.filter(d=>FL_HOLIDAY_MAP[d]).length,p=extra.length-f;
+            const conflict=planned(state).find(t=>overlap(t,{startDate:start,endDate:end}));
+            const block=conflict?'Overlaps '+getTripCustom(conflict).destination:
+                p+state.ptoDates.length>state.ptoAllowance||f+state.flDates.length>2?'Exceeds available leave':'';
+            tripRange={start,end,days:dates.length,cap,interest,block};
+            summary.textContent=dates.length+' days · Additional leave needed for this trip · '+p+' PTO + '+f+' FL'+(block?' · '+block:'');
+            results=rateAll(dates,cap,interest);
+            const q=byId('place-query').value.trim().toLowerCase(),scope=byId('scope').value;
+            const matches=results.filter(r=>(r.destination+' '+r.region+' '+r.highlights).toLowerCase().includes(q)
+                && (scope==='all'||(scope==='abroad')===(r.mode==='I'))
+                && (!byId('fits').checked || (r.enough && r.within)));
+            if(shortlist.length) byId('compare-places').innerHTML=`<div class="rowtitle"><h2>Comparison · ${shortlist.length}/4</h2>
+                <button onclick="shortlist=[];renderFinder(false)">Clear all</button></div>
+                <div class="side-by-side">${shortlist.map(id=>finderCard(results.find(p=>p.id===id))).join('')}</div>`;
+            target.innerHTML=`<h2>${matches.length} destinations</h2><p>Trips meeting the suggested minimum stay come first, then budget fit, then score.</p>
+                <div class="compare-grid">${matches.slice(0,shown).map(finderCard).join('')}</div>
+                ${matches.length>shown?'<button class="more-places" onclick="shown+=6;renderFinder(false)">Show more</button>':matches.length?'':'Try a wider budget, a longer break or fewer filters.'}`;
+        }
+        function choosePlace(id) {
+            const p=results.find(x=>x.id===id);
+            if(!p||!tripRange||tripRange.block) return;
+            const {start,end}=tripRange;
+            if(!confirm('Add '+p.destination+' from '+fmtShort(start)+' to '+fmtShort(end)+' for an estimated '+price(p.budget)+'? '+byId('finder-info').textContent+' This adds the trip only, not the full optimiser plan.')) return;
+            const t=makeCustom('custom-'+start+'-'+Date.now(),{...p,startDate:start,endDate:end});
+            if(!canAdd(t)) return;
+            finishCustom(t);
+            switchTab('board');
+        }
+
         const STORE_KEY = 'ts2027_interactive_planner_v2';
         const KEY = STORE_KEY + '_phase0';
         const tripDays = t => getDateRangeArray(t.startDate, t.endDate);
@@ -1199,7 +1456,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             const customTrips = raw.customTrips.map(t => {
                 check(record(t) && typeof t.id === 'string' && /^custom-2027-\d\d-\d\d-\d+$/.test(t.id));
                 check(validDay(t.startDate) && validDay(t.endDate) && t.startDate <= t.endDate);
-                const source = pool.find(x => x.destination === t.destination);
+                const source = places.find(x=>x.destination===t.destination) || pool.find(x => x.destination === t.destination);
                 check(source && money(t.budget));
                 return makeCustom(t.id, {...source, budget:t.budget, startDate:t.startDate, endDate:t.endDate});
             });
@@ -1485,6 +1742,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             }).join('');
         }
         function updateStats() {
+            if (tripRange && !byId('view-finder').classList.contains('hidden')) renderFinder();
             if (!byId('view-optimise').classList.contains('hidden')) comparePlans();
             renderOverview();
             document.getElementById('plan-status').textContent = [notice,...issues(state)].filter(Boolean).join(' ');
@@ -1551,9 +1809,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
         function openSuggestionDrawer(win) {
             const monthIdx = parseISO(win.start).getMonth();
             const season = getSeasonKey(monthIdx);
-            const bucket = win.daysOff <= 3 ? 'short' : (win.daysOff <= 4 ? 'medium' : 'long');
-            const suggestions = DYNAMIC_DESTINATIONS[bucket][season.key];
-
+            const dates=getDateRangeArray(win.start,win.end);
+            const suggestions=rateAll(dates,40000,'Any').filter(p=>p.enough).slice(0,3);
             document.getElementById('drawer-range').textContent = `${fmtShort(win.start)} – ${fmtShort(win.end)}`;
             const parts = [`${win.daysOff} Days Off`];
             if (win.ptoCount) parts.push(`${win.ptoCount} PTO`);
@@ -1578,38 +1835,17 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             }
 
             // Render matched destination cards
+            byId('drawer-finder').onclick=()=>openFinder(win.start,win.end);
             const listEl = document.getElementById('drawer-suggestions');
-            listEl.innerHTML = suggestions.map((s, idx) => {
-                const payload = encodeURIComponent(JSON.stringify({
-                    ...s,
-                    startDate: win.start,
-                    endDate: win.end,
-                    daysOff: win.daysOff,
-                    pto: win.ptoCount,
-                    fl: win.flCount,
-                    dateRange: `${fmtShort(win.start)} – ${fmtShort(win.end)}, 2027`
-                }));
-                return `
-                    <div class="bg-canvas border border-line rounded-xl overflow-hidden shadow-soft">
-                        <div class="relative h-28 w-full bg-sage-soft">
-                            <img src="${s.img}" alt="${s.destination}" onerror="this.style.display='none'" class="w-full h-full object-cover">
-                            <div class="flex items-center gap-1.5 absolute top-2 left-2">
-                                <span class="font-heading font-medium text-[10px] px-2 py-0.5 rounded-full border ${s.region === 'International' ? 'bg-lavender-soft text-lavender border-lavender/30' : 'bg-sage-soft text-sage border-sage/25'}">${s.region || 'Domestic'}</span>
-                                <span class="font-heading font-medium text-[10px] bg-surface/95 text-ink px-2 py-0.5 rounded-full border border-line">${s.vibe}</span>
-                            </div>
-                            <span class="font-heading font-medium text-[11px] bg-surface/95 text-ink px-2 py-0.5 rounded-full border border-line tabular absolute bottom-2 right-2">₹${s.budget.toLocaleString('en-IN')}</span>
-                        </div>
-                        <div class="p-3">
-                            <h4 class="font-heading font-semibold text-sm text-ink">${s.destination}</h4>
-                            <p class="text-xs text-muted mt-0.5 leading-relaxed">${s.highlights}</p>
-                            <button onclick="addCustomTripFromDrawer('${payload.replaceAll("'","%27")}')"
-                                class="mt-2.5 w-full bg-sage hover:bg-sage/90 text-white font-heading font-medium text-xs py-2 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add to My Plan
-                            </button>
-                        </div>
-                    </div>`;
-            }).join('');
-
+            listEl.innerHTML = '<p class="text-xs text-muted">Top matches using a ₹40,000 budget for two. Adjust it in Compare destinations.</p>' +
+                (suggestions.length?suggestions.map(p=>`
+                <article class="paper destination">
+                    <div class="place-line"><span>${p.theme}</span><strong>${p.score}/100</strong></div>
+                    <h4>${p.destination}</h4><p>${p.highlights}</p>
+                    <b>~${price(p.budget)} for two</b>
+                    <p>${routeLabels[p.mode]} · ~${p.hours} h each way · ~${p.usable.toFixed(1)} usable days</p>
+                    <button class="find-link" onclick="openFinder('${win.start}','${win.end}');byId('place-query').value='${p.destination}';byId('scope').value='all';byId('fits').checked=false;renderFinder()">View trip</button>
+                </article>`).join(''):'<p>No matches for this duration. Try extending your break.</p>');
             document.getElementById('drawer-backdrop').classList.remove('hidden');
             document.getElementById('suggestion-drawer').classList.add('open');
             window.lucide?.createIcons();
@@ -2206,7 +2442,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
                 fmtShort(d)+' · '+(FIXED_HOLIDAY_MAP[d] || (FL_HOLIDAY_MAP[d]?'FL · '+FL_HOLIDAY_MAP[d]:'PTO')));
             return `<li><b>${fmtShort(dates[0])} – ${fmtShort(dates.at(-1))}</b>
                 <p>${w.days} days off · ${w.p} PTO · ${w.f} FL</p>
-                <small>${details.join('<br>') || 'Weekend'}</small></li>`;
+                <small>${details.join('<br>') || 'Weekend'}</small>
+                <button class="find-link" onclick="openFinder('${dates[0]}','${dates.at(-1)}')">Find destinations →</button></li>`;
         }
         function groupedBreaks(dates) {
             const groups=[];
@@ -2273,6 +2510,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 
         function switchTab(tabName) {
             if(tabName==='optimise') comparePlans();
+            if(tabName==='finder') renderFinder();
             byId('settings').open = false;
             byId('balance').classList.toggle('hidden',tabName==='home');
             closeSuggestionDrawer();
@@ -2280,8 +2518,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName));
-                if (btn.dataset.tab === (tabName==='optimise'?'home':tabName)) btn.setAttribute('aria-current','page');
+                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':tabName));
+                if (btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':tabName)) btn.setAttribute('aria-current','page');
                 else btn.removeAttribute('aria-current');
             });
             window.lucide?.createIcons();

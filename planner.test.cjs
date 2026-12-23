@@ -16,7 +16,7 @@ const classes = () => {
 const document = {
     body:{classList:classes()},
     querySelectorAll: selector => selector === '.tab-view'
-        ? ['home','calendar','planner','board','vault','optimise'].map(tab=>document.getElementById('view-'+tab)) : [],
+        ? ['home','calendar','planner','board','vault','optimise','finder'].map(tab=>document.getElementById('view-'+tab)) : [],
     getElementById(id) {
         if (!elements.has(id)) elements.set(id, {
             addEventListener(){},classList:classes(), style:{}, value:''
@@ -142,6 +142,51 @@ vm.runInContext(`(async () => {
     byId('opt-floating').value='0';
     comparePlans();
     assert(scenarios[0].length && scenarios[0].every(w=>w.p+w.f===0));
+    assert.equal(places.length,110);
+    assert.equal(new Set(places.map(x=>x.destination)).size,110);
+    const january=yearDates.slice(0,3);
+    for(const p of places) {
+        assert(p.url.startsWith('https://') && p.season.length && routeLabels[p.mode]);
+        const rank=evaluatePlace(p,january,40000,'Any');
+        assert(rank.score>=0 && rank.score<=100 && rank.budget>0 && rank.usable>=0);
+    }
+    const hampi=places.find(p=>p.destination==='Hampi');
+    assert.equal(evaluatePlace(hampi,january,40000,'Any').budget,20000);
+    assert.equal(evaluatePlace(hampi,january,40000,'Any').usable,2);
+    assert(evaluatePlace(hampi,january,40000,'Heritage').score>evaluatePlace(hampi,yearDates.slice(120,123),40000,'Heritage').score);
+    state=validate({version:3,selected:[],customTrips:[],manual:[],custom:{},ptoAllowance:18});
+    byId('pair-budget').value='40000';
+    byId('interest').value='Any';
+    byId('scope').value='all';
+    openFinder('2027-05-15','2027-05-23');
+    assert.equal(results.length,110);
+    assert(byId('finder-info').textContent.includes('3 PTO + 1 FL'));
+    for(let i=0;i<5;i++) comparePlace(i);
+    assert.equal(shortlist.length,4);
+    byId('scope').value='abroad';
+    renderFinder();
+    assert(byId('matches').innerHTML.includes('19 destinations'));
+    byId('scope').value='all';
+    byId('place-query').value='Hampi';
+    renderFinder();
+    assert(byId('matches').innerHTML.includes('Hampi'));
+    state.bridge=yearDates.filter(d=>d>='2027-05-15' && d<='2027-05-23');
+    recalculate(state);
+    renderFinder();
+    assert(byId('finder-info').textContent.includes('0 PTO + 0 FL'));
+    choosePlace(hampi.id);
+    assert.equal(state.ptoDates.length,3);
+    assert.equal(state.flDates.length,1);
+    assert.equal(loadPlan().customTrips[0].destination,'Hampi');
+    openFinder('2027-05-15','2027-05-23');
+    assert(tripRange.block);
+    choosePlace(hampi.id);
+    assert.equal(state.customTrips.length,1);
+    applyScenario(-1);
+    assert.equal(state.ptoDates.length,3);
+    byId('return-date').value='2027-02-30';
+    renderFinder();
+    assert.equal(tripRange,null);
     state=original;
     localStorage.setItem(KEY,'broken');
     assert.equal(loadPlan().selected.length,0);
