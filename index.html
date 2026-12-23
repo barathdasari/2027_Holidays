@@ -17,7 +17,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
-        tailwind.config = {
+        if (window.tailwind) tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
@@ -219,7 +219,7 @@
                             <div class="font-heading font-semibold text-sm tabular flex items-center gap-1">
                                 <span id="stat-pto">0</span>
                                 <span class="text-muted font-normal">/</span>
-                                <input id="pto-allowance-input" type="number" min="1" max="60" value="18" title="Edit your annual PTO allowance"
+                                <input id="pto-allowance-input" type="number" min="0" max="60" value="18" title="Edit your annual PTO allowance"
                                     class="w-9 bg-canvas border border-line rounded px-1 text-center text-xs font-semibold tabular focus:outline-none focus:border-sage">
                             </div>
                         </div>
@@ -283,11 +283,13 @@
     <!-- Main Container -->
     <main class="w-full px-4 sm:px-6 lg:px-8 py-6 flex-grow">
 
-        <!-- Soft FL Quota Notice (Shown only if > 2 FL selected) -->
-        <div id="fl-warning" class="hidden mb-5 bg-coral-soft border border-coral/35 text-coral rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm font-bold">
-            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-            <span>You have selected more than 2 Floating Holidays (FL). Toggle one off on the calendar to stay within your TS annual allowance.</span>
+        <div class="flex flex-wrap gap-3 items-center text-xs mb-3">
+            <span id="travel-summary" class="mr-auto font-bold"></span>
+            <button class="underline" onclick="downloadPlan()">Download backup</button>
+            <button class="underline" onclick="document.getElementById('restore-file').click()">Restore backup</button>
+            <input type="file" id="restore-file" accept=".json" hidden onchange="restorePlan(this)">
         </div>
+        <p id="plan-status" role="status" class="text-sm text-coral mb-3"></p>
 
         <!-- TAB 1 (DEFAULT): INTERACTIVE 12-MONTH CALENDAR -->
         <section id="view-calendar" class="tab-view">
@@ -535,7 +537,7 @@
     </aside>
 
     <!-- Subtle Toast -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-ink text-white font-heading font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-hover flex items-center gap-2">
+    <div id="toast" class="fixed bottom-5 right-5 z-[999] hidden bg-ink text-white font-heading font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-hover flex items-center gap-2">
         <i data-lucide="check" class="w-4 h-4 text-emerald-300"></i>
         <span id="toast-msg">Saved</span>
     </div>
@@ -958,28 +960,146 @@
 
         // --- Persistent State: Starts COMPLETELY EMPTY (0 PTO, 0 FL, 0 Trips) ---
         const STORE_KEY = 'ts2027_interactive_planner_v2';
-        let state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
-            selected: [],      // Pre-curated TRIPS ids toggled ON
-            customTrips: [],   // Custom trips added from the Calendar suggestion drawer
-            ptoDates: [],      // Individually selected weekday PTO dates (YYYY-MM-DD)
-            flDates: [],       // Individually selected FL option dates (YYYY-MM-DD)
-            ptoAllowance: 18,
-            custom: {}
-        };
-        // Ensure backward-safe arrays
-        state.selected = state.selected || [];
-        state.customTrips = state.customTrips || [];
-        state.ptoDates = state.ptoDates || [];
-        state.flDates = state.flDates || [];
-        state.custom = state.custom || {};
+        const KEY = STORE_KEY + '_phase0';
+        const tripDays = t => getDateRangeArray(t.startDate, t.endDate);
+        const workday = d => !isWeekendISO(d) && !FIXED_HOLIDAY_MAP[d];
+        const validDay = d => typeof d === 'string' && /^2027-\d\d-\d\d$/.test(d) && toISO(parseISO(d)) === d;
+        const overlap = (a,b) => a.startDate <= b.endDate && b.startDate <= a.endDate;
+        const money = x => Number.isFinite(x) && x >= 0 && x <= Number.MAX_SAFE_INTEGER;
+        const record = x => x && typeof x === 'object' && !Array.isArray(x);
+        const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
+            .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+
+        function countTrip(t) {
+            const days = tripDays(t);
+            const leave = days.filter(workday);
+            t.daysOff = days.length;
+            t.fl = leave.filter(d => FL_HOLIDAY_MAP[d]).length;
+            t.pto = leave.length - t.fl;
+            return t;
+        }
+        TRIPS.forEach(countTrip);
+
+        function planned(s) {
+            return [...TRIPS.filter(t => s.selected.includes(t.id)), ...s.customTrips];
+        }
+        function recalculate(s) {
+            const dates = [...new Set([...s.manual, ...planned(s).flatMap(tripDays).filter(workday)])].sort();
+            s.ptoDates = dates.filter(d => !FL_HOLIDAY_MAP[d]);
+            s.flDates = dates.filter(d => FL_HOLIDAY_MAP[d]);
+            return s;
+        }
+        function issues(s) {
+            const trips = planned(s), errors = [];
+            trips.forEach((t,i) => {
+                for (const other of trips.slice(i+1)) {
+                    if (overlap(t,other)) errors.push(t.destination + ' overlaps ' + other.destination + '. Remove one from My Trip Board.');
+                }
+            });
+            if (s.ptoDates.length > s.ptoAllowance) errors.push('PTO exceeds your allowance.');
+            if (s.flDates.length > 2) errors.push('Only two floating holidays are available.');
+            return errors;
+        }
+
+        function validate(raw, legacy = false) {
+            function check(ok) { if (!ok) throw Error('Invalid planner data'); }
+            check(record(raw) && (legacy ? raw.version === undefined : raw.version === 3));
+            check(Number.isInteger(raw.ptoAllowance) && raw.ptoAllowance >= 0 && raw.ptoAllowance <= 60);
+            check(Array.isArray(raw.selected) && raw.selected.every(id => TRIPS.some(t => t.id === id)));
+            check(Array.isArray(raw.customTrips) && record(raw.custom));
+            const manual = legacy ? raw.ptoDates.concat(raw.flDates) : raw.manual;
+            check(Array.isArray(manual) && manual.every(d => validDay(d) && workday(d)));
+            const pool = Object.values(DYNAMIC_DESTINATIONS).flatMap(group => Object.values(group).flat());
+            const customTrips = raw.customTrips.map(t => {
+                check(record(t) && typeof t.id === 'string' && /^custom-2027-\d\d-\d\d-\d+$/.test(t.id));
+                check(validDay(t.startDate) && validDay(t.endDate) && t.startDate <= t.endDate);
+                const source = pool.find(x => x.destination === t.destination);
+                check(source && money(t.budget));
+                return makeCustom(t.id, {...source, budget:t.budget, startDate:t.startDate, endDate:t.endDate});
+            });
+            const ids = [...raw.selected, ...customTrips.map(t => t.id)];
+            check(ids.length === new Set(ids).size);
+            const custom = {};
+            for (const [id,c] of Object.entries(raw.custom)) {
+                check(TRIPS.some(t => t.id === id) || /^custom-2027-\d\d-\d\d-\d+$/.test(id));
+                check(record(c) && typeof c.destination === 'string' && typeof c.notes === 'string' && money(c.budget));
+                check(record(c.packing) && Object.values(c.packing).every(v => typeof v === 'boolean'));
+                custom[id] = {destination:c.destination, notes:c.notes, budget:c.budget, packing:c.packing};
+            }
+            return recalculate({version:3, selected:raw.selected, customTrips, manual:[...new Set(manual)],
+                ptoAllowance:raw.ptoAllowance, custom});
+        }
+
+        let notice = '', storageBlocked = false;
+        function loadPlan() {
+            try {
+                const saved = localStorage.getItem(KEY);
+                if (saved !== null) return validate(JSON.parse(saved));
+                const old = localStorage.getItem(STORE_KEY);
+                if (old !== null) {
+                    const migrated = validate(JSON.parse(old), true);
+                    notice = 'Older plan loaded. All previous leave dates are retained as manual selections. Review them after removing a trip.';
+                    return migrated;
+                }
+            } catch {
+                storageBlocked = true;
+                notice = 'Saved data unavailable. Changes are temporary. Download a backup or restore a valid plan.';
+            }
+            return validate({version:3, selected:[], customTrips:[], manual:[], ptoAllowance:18, custom:{}});
+        }
+        let state = loadPlan();
+        function persist(next) {
+            localStorage.setItem(KEY, JSON.stringify(next));
+        }
+        function saveState() {
+            recalculate(state);
+            if (storageBlocked) return;
+            try { persist(state); }
+            catch {
+                notice = 'Unable to save on this device. Download a backup before leaving.';
+                document.getElementById('plan-status').textContent = notice;
+            }
+        }
+
+        function downloadPlan() {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)], {type:'application/json'}));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = '2027-plan.json';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+        async function restorePlan(input) {
+            const file = input.files[0];
+            input.value = '';
+            if (!file) return;
+            let next;
+            try { next = validate(JSON.parse(await file.text())); }
+            catch { return alert('Invalid 2027 planner backup. Your plan is unchanged.'); }
+            const warnings = issues(next).join(' ');
+            if (!confirm('Replace this plan with ' + planned(next).length + ' trips and ' + next.ptoDates.length + ' PTO days? ' + warnings)) return;
+            try { persist(next); }
+            catch { return alert('Cannot save backup on this device. Your plan is unchanged.'); }
+            location.reload();
+        }
+
+        function canAdd(t) {
+            const existing = planned(state).find(x => overlap(x,t));
+            if (existing) {
+                showToast('Overlaps ' + getTripCustom(existing).destination + '. Remove it first.');
+                return false;
+            }
+            const next = recalculate({...state, customTrips:[...state.customTrips,t]});
+            const warning = issues(next)[0];
+            if (warning) showToast(warning);
+            return !warning;
+        }
 
         let activeFilter = 'all';
         let showSelectedOnly = false;
         let currentModalTripId = null;
 
-        function saveState() {
-            localStorage.setItem(STORE_KEY, JSON.stringify(state));
-        }
+
 
         function getAllPlannedTrips() {
             const preset = TRIPS.filter(t => state.selected.includes(t.id));
@@ -1094,7 +1214,7 @@
 
         // Compute total continuous days off across all user-selected PTO/FL bridged windows
         function computeSelectedWindowsDaysOff() {
-            const activeDates = [...new Set([...state.ptoDates, ...state.flDates])];
+            const activeDates = [...new Set([...state.ptoDates, ...state.flDates, ...planned(state).flatMap(tripDays)])];
             if (activeDates.length === 0) return 0;
             const visited = new Set();
             let total = 0;
@@ -1124,6 +1244,10 @@
 
         // --- Stats Update (Live from Calendar PTO/FL + Planned Trips) ---
         function updateStats() {
+            document.getElementById('plan-status').textContent = [notice,...issues(state)].filter(Boolean).join(' ');
+            document.getElementById('travel-summary').textContent =
+                new Set(planned(state).flatMap(tripDays)).size + ' travel days · ' +
+                state.manual.length + ' manually selected leave days';
             const pto = state.ptoDates.length;
             const fl = state.flDates.length;
             const daysOff = computeSelectedWindowsDaysOff();
@@ -1138,15 +1262,7 @@
             document.getElementById('board-badge').textContent = tripCount;
             document.getElementById('pto-allowance-input').value = state.ptoAllowance;
 
-            const flWarn = document.getElementById('fl-warning');
-            const flPill = document.getElementById('fl-pill');
-            if (fl > 2) {
-                flWarn.classList.remove('hidden');
-                flPill.classList.add('border-coral', 'bg-coral-soft');
-            } else {
-                flWarn.classList.add('hidden');
-                flPill.classList.remove('border-coral', 'bg-coral-soft');
-            }
+
         }
 
         // --- Toggle Individual Date on 12-Month Calendar ---
@@ -1158,24 +1274,16 @@
                 return;
             }
 
-            if (FL_HOLIDAY_MAP[iso]) {
-                const idx = state.flDates.indexOf(iso);
-                if (idx > -1) {
-                    state.flDates.splice(idx, 1);
-                    showToast(`Removed FL: ${FL_HOLIDAY_MAP[iso]}`);
-                } else {
-                    state.flDates.push(iso);
-                    showToast(`Added FL: ${FL_HOLIDAY_MAP[iso]}`);
-                }
+            if (planned(state).some(t => t.startDate <= iso && iso <= t.endDate))
+                return showToast('Remove the trip first to edit its leave');
+            if (state.manual.includes(iso)) {
+                state.manual = state.manual.filter(d => d !== iso);
             } else {
-                const idx = state.ptoDates.indexOf(iso);
-                if (idx > -1) {
-                    state.ptoDates.splice(idx, 1);
-                } else {
-                    state.ptoDates.push(iso);
-                }
+                const next = recalculate({...state, manual:[...state.manual,iso]});
+                const warning = issues(next)[0];
+                if (warning) return showToast(warning);
+                state = next;
             }
-
             saveState();
             updateStats();
             renderCalendar();
@@ -1251,7 +1359,7 @@
                         <div class="p-3">
                             <h4 class="font-heading font-semibold text-sm text-ink">${s.destination}</h4>
                             <p class="text-xs text-muted mt-0.5 leading-relaxed">${s.highlights}</p>
-                            <button onclick="addCustomTripFromDrawer('${payload}')"
+                            <button onclick="addCustomTripFromDrawer('${payload.replaceAll("'","%27")}')"
                                 class="mt-2.5 w-full bg-sage hover:bg-sage/90 text-white font-heading font-medium text-xs py-2 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
                                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add to My Plan
                             </button>
@@ -1261,7 +1369,7 @@
 
             document.getElementById('drawer-backdrop').classList.remove('hidden');
             document.getElementById('suggestion-drawer').classList.add('open');
-            lucide.createIcons();
+            window.lucide?.createIcons();
         }
 
         function closeSuggestionDrawer() {
@@ -1272,13 +1380,19 @@
         function addCustomTripFromDrawer(encodedPayload) {
             const data = JSON.parse(decodeURIComponent(encodedPayload));
             const id = `custom-${data.startDate}-${Date.now()}`;
-            const newTrip = {
+            const newTrip = makeCustom(id,data);
+            if (!canAdd(newTrip)) return;
+            finishCustom(newTrip);
+        }
+
+        function makeCustom(id,data) {
+            return countTrip({
                 id,
                 category: 'custom',
                 badge: 'Calendar Break',
                 badgeCls: 'bg-coral-soft text-coral border-coral/25',
                 holiday: 'Custom Bridged Break',
-                dateRange: data.dateRange,
+                dateRange: fmtShort(data.startDate) + ' – ' + fmtShort(data.endDate) + ', 2027',
                 daysOff: data.daysOff,
                 pto: data.pto,
                 fl: data.fl,
@@ -1290,14 +1404,17 @@
                 highlights: data.highlights,
                 img: data.img,
                 fallbackGrad: 'linear-gradient(135deg, #EDF3F0 0%, #FBF0EC 100%)'
-            };
+            });
+        }
+
+        function finishCustom(newTrip) {
             state.customTrips.push(newTrip);
             saveState();
             updateStats();
             renderCalendar();
             renderTripBoard();
             closeSuggestionDrawer();
-            showToast(`Added "${data.destination}" to My Trip Board`);
+            showToast(`Added "${newTrip.destination}" to My Trip Board`);
         }
 
         // --- Toggle Pre-Curated Suggested Trip (Syncs PTO/FL dates onto calendar) ---
@@ -1307,27 +1424,11 @@
                 const idx = state.selected.indexOf(id);
                 if (idx > -1) {
                     state.selected.splice(idx, 1);
-                    // Remove non-holiday dates belonging to this trip
-                    getDateRangeArray(preset.startDate, preset.endDate).forEach(d => {
-                        if (!isWeekendISO(d) && !FIXED_HOLIDAY_MAP[d]) {
-                            state.ptoDates = state.ptoDates.filter(x => x !== d);
-                            state.flDates = state.flDates.filter(x => x !== d);
-                        }
-                    });
-                    showToast(`Removed ${preset.destination} from plan`);
+                    showToast('Removed ' + preset.destination);
                 } else {
+                    if (!canAdd(preset)) return;
                     state.selected.push(id);
-                    // Auto-select its weekday PTO & FL dates on the calendar
-                    getDateRangeArray(preset.startDate, preset.endDate).forEach(d => {
-                        if (!isWeekendISO(d) && !FIXED_HOLIDAY_MAP[d]) {
-                            if (FL_HOLIDAY_MAP[d]) {
-                                if (!state.flDates.includes(d)) state.flDates.push(d);
-                            } else {
-                                if (!state.ptoDates.includes(d)) state.ptoDates.push(d);
-                            }
-                        }
-                    });
-                    showToast(`Added ${preset.destination} & synced calendar dates`);
+                    showToast('Added ' + preset.destination);
                 }
             } else {
                 // Removing a custom calendar trip
@@ -1356,6 +1457,8 @@
         }
 
         function resetAllSelections() {
+            if (!confirm('Clear all trips and selected leave?')) return;
+            state.manual = [];
             state.selected = [];
             state.customTrips = [];
             state.ptoDates = [];
@@ -1385,7 +1488,7 @@
                         <p class="font-heading font-medium text-base text-ink">No matching trips yet</p>
                         <p class="text-xs text-muted mt-1">Toggle on any suggested trip or switch back to "Show All".</p>
                     </div>`;
-                lucide.createIcons();
+                window.lucide?.createIcons();
                 return;
             }
 
@@ -1396,7 +1499,7 @@
                     <article class="trip-card overflow-hidden flex flex-col ${isSelected ? 'in-plan' : ''}">
                         <!-- Image with soft gradient fallback -->
                         <div class="relative h-40 w-full overflow-hidden" style="background: ${t.fallbackGrad}">
-                            <img src="${t.img}" alt="${c.destination}" loading="lazy"
+                            <img src="${t.img}" alt="${escapeText(c.destination)}" loading="lazy"
                                 onerror="this.style.display='none'"
                                 class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
                             <span class="font-heading font-medium text-[11px] px-2.5 py-1 rounded-full border shadow-soft absolute top-3 left-3 ${t.badgeCls}">
@@ -1412,7 +1515,7 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <p class="text-[11px] text-muted font-bold">${t.holiday}</p>
-                                    <h3 class="font-heading font-semibold text-lg text-ink leading-snug mt-0.5">${c.destination}</h3>
+                                    <h3 class="font-heading font-semibold text-lg text-ink leading-snug mt-0.5">${escapeText(c.destination)}</h3>
                                 </div>
                                 <div class="text-right shrink-0 bg-canvas border border-line rounded-lg px-2 py-1">
                                     <span class="font-heading font-semibold text-sm text-ink leading-none block tabular">${t.daysOff}d</span>
@@ -1449,7 +1552,7 @@
                         </div>
                     </article>`;
             }).join('');
-            lucide.createIcons();
+            window.lucide?.createIcons();
         }
 
         // --- Render Interactive 12-Month Calendar ---
@@ -1543,7 +1646,7 @@
                         </button>
                     </div>`;
                 document.getElementById('board-total-budget').textContent = '₹0';
-                lucide.createIcons();
+                window.lucide?.createIcons();
                 return;
             }
 
@@ -1560,11 +1663,11 @@
                             </div>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-heading font-semibold text-lg text-ink">${c.destination}</h3>
+                                    <h3 class="font-heading font-semibold text-lg text-ink">${escapeText(c.destination)}</h3>
                                     <span class="font-heading font-medium text-[10px] px-2 py-0.5 rounded-full border ${t.badgeCls}">${t.badge}</span>
                                 </div>
                                 <p class="text-xs text-muted tabular mt-0.5">${t.dateRange} · ${t.daysOff}d off · ${t.pto} PTO${t.fl ? ` + ${t.fl} FL` : ''}</p>
-                                ${c.notes ? `<p class="text-xs text-ink bg-canvas border border-line rounded-lg px-2.5 py-1 mt-1.5 inline-block">${c.notes}</p>` : ''}
+                                ${c.notes ? `<p class="text-xs text-ink bg-canvas border border-line rounded-lg px-2.5 py-1 mt-1.5 inline-block">${escapeText(c.notes)}</p>` : ''}
                             </div>
                         </div>
 
@@ -1586,7 +1689,7 @@
             }).join('');
 
             document.getElementById('board-total-budget').textContent = `₹${totalBudget.toLocaleString('en-IN')}`;
-            lucide.createIcons();
+            window.lucide?.createIcons();
         }
 
         function exportItinerary() {
@@ -1694,7 +1797,7 @@
             const modal = document.getElementById('detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            window.lucide?.createIcons();
         }
 
         function renderModalPacking(tripId) {
@@ -1703,11 +1806,11 @@
             const box = document.getElementById('modal-packing');
             box.innerHTML = Object.keys(c.packing || {}).map(item => {
                 const checked = !!c.packing[item];
-                const safeItem = item.replace(/'/g, "\\'");
+                const safeItem = escapeText(item);
                 return `
                     <label class="flex items-center gap-2 bg-canvas border border-line rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">
-                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePackItem('${tripId}', '${safeItem}')" class="accent-sage w-3.5 h-3.5">
-                        <span class="${checked ? 'line-through text-muted' : 'text-ink'}">${item}</span>
+                        <input type="checkbox" ${checked ? 'checked' : ''} data-item="${safeItem}" onchange="togglePackItem('${tripId}', this.dataset.item)" class="accent-sage w-3.5 h-3.5">
+                        <span class="${checked ? 'line-through text-muted' : 'text-ink'}">${safeItem}</span>
                     </label>`;
             }).join('');
         }
@@ -1728,6 +1831,7 @@
             if (!val) return;
             const t = findTripById(currentModalTripId);
             const c = getTripCustom(t);
+            if (val === '__proto__' || Object.hasOwn(c.packing,val)) return;
             c.packing[val] = false;
             input.value = '';
             saveState();
@@ -1747,8 +1851,10 @@
             if (!currentModalTripId) return;
             const t = findTripById(currentModalTripId);
             const c = getTripCustom(t);
+            const amount = Number(document.getElementById('modal-budget-input').value);
+            if (!money(amount)) return showToast('Enter a valid non-negative budget');
             c.destination = document.getElementById('modal-dest-input').value.trim() || t.destination;
-            c.budget = Number(document.getElementById('modal-budget-input').value) || 0;
+            c.budget = amount;
             c.notes = document.getElementById('modal-notes-input').value.trim();
             saveState();
             renderPlannerCards();
@@ -1772,7 +1878,7 @@
             document.querySelectorAll('.nav-tab').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabName);
             });
-            lucide.createIcons();
+            window.lucide?.createIcons();
         }
 
         // --- Listeners ---
@@ -1797,8 +1903,13 @@
             renderPlannerCards();
         });
 
-        document.getElementById('pto-allowance-input').addEventListener('input', e => {
-            state.ptoAllowance = Math.max(1, Number(e.target.value) || 18);
+        document.getElementById('pto-allowance-input').addEventListener('change', e => {
+            const n = e.target.valueAsNumber;
+            if (!Number.isInteger(n) || n < 0 || n > 60) {
+                e.target.value = state.ptoAllowance;
+                return showToast('Enter a whole number from 0 to 60');
+            }
+            state.ptoAllowance = n;
             saveState();
             updateStats();
         });
@@ -1816,7 +1927,7 @@
             renderCalendar();
             renderTripBoard();
             renderVault();
-            lucide.createIcons();
+            window.lucide?.createIcons();
         });
     </script>
 </body>
