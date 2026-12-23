@@ -16,7 +16,7 @@ const classes = () => {
 const document = {
     body:{classList:classes()},
     querySelectorAll: selector => selector === '.tab-view'
-        ? ['home','calendar','planner','board','vault'].map(tab=>document.getElementById('view-'+tab)) : [],
+        ? ['home','calendar','planner','board','vault','optimise'].map(tab=>document.getElementById('view-'+tab)) : [],
     getElementById(id) {
         if (!elements.has(id)) elements.set(id, {
             addEventListener(){},classList:classes(), style:{}, value:''
@@ -88,6 +88,61 @@ vm.runInContext(`(async () => {
     state.ptoAllowance=1;
     handleCalendarDayClick('2027-05-19');
     assert.equal(state.ptoDates.length,1);
+    const original=state;
+    state=validate({version:3,selected:[],customTrips:[],manual:[],custom:{},ptoAllowance:18});
+    const config={pto:15,fl:2,min:3,max:10,gap:14,from:'2027-01-01',until:'2027-12-31'};
+    const windows=bridgeCandidates(state,config);
+    assert(windows.some(w=>yearDates[w.start]==='2027-05-15' && w.days===9 && w.p===3 && w.f===1));
+    assert(windows.some(w=>w.start===0 && w.days===3 && !w.p && !w.f));
+    const sample=windows.filter(w=>w.start<10).slice(0,12);
+    assert(sample.length>3);
+    for(let mode=0;mode<3;mode++){
+        const policy={pto:4,fl:1,gap:1};
+        const value=plan=>plan.reduce((sum,w)=>sum+(mode===0?w.days*100-w.p-w.f:
+            mode===1?100000-(w.p+w.f)*400+w.days:
+            (w.days>=7?401:1)*w.days*100-w.p-w.f),0);
+        let highest=0;
+        for(let mask=0;mask<2**sample.length;mask++){
+            const subset=sample.filter((_,i)=>mask&(1<<i));
+            if(subset.some((w,i)=>i && w.start<=subset[i-1].end+policy.gap)) continue;
+            if(subset.reduce((a,w)=>a+w.p,0)>4 || subset.reduce((a,w)=>a+w.f,0)>1) continue;
+            highest=Math.max(highest,value(subset));
+        }
+        assert.equal(value(bestBreaks(sample,policy,mode)),highest);
+        const result=bestBreaks(windows,config,mode);
+        assert(result.every((w,i)=>!i || w.start>result[i-1].end+config.gap));
+        assert(result.reduce((a,w)=>a+w.p,0)<=15);
+        assert(result.reduce((a,w)=>a+w.f,0)<=2);
+        assert.equal(new Set(bridgeDates(result)).size,bridgeDates(result).length);
+    }
+    byId('from-date').value=config.from;
+    byId('until-date').value=config.until;
+    for(const [name,n] of Object.entries({min:3,max:10,gap:14,reserve:3,floating:2}))
+        Object.assign(byId('opt-'+name),{value:String(n),min:'0',max:'120'});
+    state.manual=['2027-05-18'];
+    state.selected=['jan-ny'];
+    recalculate(state);
+    const baselineDays=computeSelectedWindowsDaysOff();
+    assert.equal(baselineDays,7);
+    switchTab('optimise');
+    assert.equal(scenarios.length,3);
+    applyScenario(0);
+    assert(state.bridge.length && !state.bridge.includes('2027-05-18') && !state.bridge.includes('2027-01-01'));
+    assert.equal(computeSelectedWindowsDaysOff(),baselineDays+state.bridge.length);
+    assert.deepEqual(loadPlan().bridge,state.bridge);
+    applyScenario(2);
+    assert.deepEqual(state.bridge,bridgeDates(scenarios[2]));
+    applyScenario(-1);
+    assert.deepEqual(state.ptoDates,['2027-05-18']);
+    assert.deepEqual(state.selected,['jan-ny']);
+    byId('opt-reserve').value='18';
+    comparePlans();
+    assert.equal(scenarios.length,0);
+    byId('opt-reserve').value='17';
+    byId('opt-floating').value='0';
+    comparePlans();
+    assert(scenarios[0].length && scenarios[0].every(w=>w.p+w.f===0));
+    state=original;
     localStorage.setItem(KEY,'broken');
     assert.equal(loadPlan().selected.length,0);
     assert(storageBlocked);

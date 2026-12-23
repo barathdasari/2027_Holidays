@@ -365,6 +365,24 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
     .rowtitle h2,.tab-view h2{font-size:26px}
     .post b,body .trip-card h3,#board-content h3,#modal-title,#suggestion-drawer h4{font-size:22px}
 }
+.opt-link,.opt-box,#comparisons article{padding:22px}
+.opt-link{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;background:var(--mist);margin-bottom:20px}
+.opt-link b,#comparisons h3{font:700 25px/1.15 "Barlow Condensed",sans-serif;color:var(--accent);display:block}
+.opt-link span,#view-optimise{font-size:14px;line-height:1.55}
+.opt-link em{font-style:normal;font-weight:700;font-size:22px}
+.opt-controls,.compare-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr))}
+.opt-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));margin:20px 0}
+.opt-controls label{font-weight:600;min-width:0}
+.opt-controls input{display:block;box-sizing:border-box;min-width:0;width:100%;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:16px;margin-top:5px}
+#comparisons{margin:20px 0}
+#comparisons p,.opt-box p{color:var(--dim);margin:8px 0 14px}
+#comparisons strong{font-size:21px}
+#comparisons button,#applied button{border-radius:22px;background:var(--accent);color:var(--paper);padding:11px 18px;font-weight:bold;margin:6px 0}
+#comparisons button:disabled{background:var(--mist);color:var(--ink)}
+#view-optimise summary{padding-left:0;color:var(--accent);text-decoration:underline}
+#view-optimise li{padding:12px 0;border-top:1px solid var(--line)}
+#view-optimise small{font-size:13px}
+.cal-day.bridge-day{box-shadow:inset 0 0 0 2px #c57b35}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -423,6 +441,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
    <div><small>TRIPS</small><b id="stat-trips"></b><span id="travel-summary"></span></div>
    <div><small>TRIP BUDGETS</small><b id="spend"></b>Estimated total</div>
   </div>
+  <button class="paper opt-link" onclick="switchTab('optimise')"><span><b>Leave optimiser</b>Find long weekends and compare annual plans</span><em>↗</em></button>
   <div class="paper year"><div class="rowtitle"><h2>2027 at a glance</h2><span>PTO + FL used · Coral marks trips</span></div>
    <div id="strip"></div>
   </div>
@@ -430,6 +449,24 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
   <div id="picks"></div>
  </section>
  <div id="balance" class="hidden"></div>
+<section id="view-optimise" class="tab-view hidden">
+ <div class="paper opt-box">
+  <div class="rowtitle"><h2>Leave optimiser</h2><button onclick="jumpMonth(-1)">Calendar →</button></div>
+  <p>Compare breaks around weekends and fixed holidays. Existing trips and manual leave stay protected. The reserve applies to this simulation.</p>
+  <div id="applied"></div>
+  <div class="opt-controls" oninput="comparePlans()">
+   <label>From<input id="from-date" type="date" value="2027-01-01" min="2027-01-01" max="2027-12-31"></label>
+   <label>Through<input id="until-date" type="date" value="2027-12-31" min="2027-01-01" max="2027-12-31"></label>
+   <label>Emergency PTO<input id="opt-reserve" type="number" min="0" max="60" value="3"></label>
+   <label>Max additional FL<input id="opt-floating" type="number" min="0" max="2" value="2"></label>
+   <label>Min days off<input id="opt-min" type="number" min="3" max="30" value="3"></label>
+   <label>Max days off<input id="opt-max" type="number" min="3" max="30" value="10"></label>
+   <label>Days between breaks<input id="opt-gap" type="number" min="1" max="120" value="14"></label>
+  </div>
+  <p>Totals below cover the proposed breaks only. They include weekends and holidays. Applying a plan marks dates without creating trips or submitting leave.</p>
+ </div>
+ <div id="comparisons" aria-live="polite"></div>
+</section>
         <!-- TAB 1 (DEFAULT): INTERACTIVE 12-MONTH CALENDAR -->
         <section id="view-calendar" class="tab-view hidden">
             <div class="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-card">
@@ -458,12 +495,14 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
                     </div>
                 </div>
                 <div class="monthbar">
+                    <button onclick="switchTab('optimise')">Optimise leave</button>
                     <select id="month-select" aria-label="Calendar month" onchange="setMonth(this.value)">
                         <option value="-1">Full year</option><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
                     </select>
                     <button aria-label="Previous month" onclick="setMonth(monthFocus<=0?11:monthFocus-1)">←</button>
                     <button aria-label="Next month" onclick="setMonth((monthFocus+1)%12)">→</button>
                 </div>
+                <p id="bridge-legend" class="text-xs mb-3 text-muted"></p>
                 <div id="calendar-grid"  class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     <!-- Populated by JS -->
                 </div>
@@ -1131,7 +1170,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             return [...TRIPS.filter(t => s.selected.includes(t.id)), ...s.customTrips];
         }
         function recalculate(s) {
-            const dates = [...new Set([...s.manual, ...planned(s).flatMap(tripDays).filter(workday)])].sort();
+            const dates = [...new Set([...s.manual, ...(s.bridge||[]).filter(workday), ...planned(s).flatMap(tripDays).filter(workday)])].sort();
             s.ptoDates = dates.filter(d => !FL_HOLIDAY_MAP[d]);
             s.flDates = dates.filter(d => FL_HOLIDAY_MAP[d]);
             return s;
@@ -1173,7 +1212,9 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
                 check(record(c.packing) && Object.values(c.packing).every(v => typeof v === 'boolean'));
                 custom[id] = {destination:c.destination, notes:c.notes, budget:c.budget, packing:c.packing};
             }
-            return recalculate({version:3, selected:raw.selected, customTrips, manual:[...new Set(manual)],
+            const bridge=raw.bridge===undefined?[]:raw.bridge;
+            check(Array.isArray(bridge) && bridge.length<=365 && bridge.every((d,i)=>validDay(d) && (!i || d>bridge[i-1])));
+            return recalculate({version:3, bridge, selected:raw.selected, customTrips, manual:[...new Set(manual)],
                 ptoAllowance:raw.ptoAllowance, custom});
         }
 
@@ -1361,7 +1402,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 
         // Compute total continuous days off across all user-selected PTO/FL bridged windows
         function computeSelectedWindowsDaysOff() {
-            const activeDates = [...new Set([...state.ptoDates, ...state.flDates, ...planned(state).flatMap(tripDays)])];
+            const activeDates = [...new Set([...state.ptoDates, ...state.flDates, ...state.bridge, ...planned(state).flatMap(tripDays)])];
             if (activeDates.length === 0) return 0;
             const visited = new Set();
             let total = 0;
@@ -1444,6 +1485,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             }).join('');
         }
         function updateStats() {
+            if (!byId('view-optimise').classList.contains('hidden')) comparePlans();
             renderOverview();
             document.getElementById('plan-status').textContent = [notice,...issues(state)].filter(Boolean).join(' ');
             document.getElementById('travel-summary').textContent =
@@ -1476,6 +1518,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 
             if (planned(state).some(t => t.startDate <= iso && iso <= t.endDate))
                 return showToast('Remove the trip first to edit its leave');
+            if(state.bridge.includes(iso)) return showToast('Change this date in Leave optimiser');
             if (state.manual.includes(iso)) {
                 state.manual = state.manual.filter(d => d !== iso);
             } else {
@@ -1658,6 +1701,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 
         function resetAllSelections() {
             if (!confirm('Clear all trips and selected leave?')) return;
+            state.bridge = [];
             state.manual = [];
             state.selected = [];
             state.customTrips = [];
@@ -1757,6 +1801,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 
         // --- Render Interactive 12-Month Calendar ---
         function renderCalendar() {
+            byId('bridge-legend').textContent=state.bridge.length?'Gold outline · Optimiser dates. Change them in Optimise leave.':'';
             const container = document.getElementById('calendar-grid');
             const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1807,9 +1852,10 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
                         tip = 'Weekend (click to view break trips)';
                     }
 
+                    if(state.bridge.includes(iso)) tip = "Optimiser · " + (isPTO?"PTO":isFLSelected?"FL":FIXED_HOLIDAY_MAP[iso]||"Weekend");
                     cells += `
                         <button type="button" onclick="handleCalendarDayClick('${iso}')"
-                            aria-label="${fmtShort(iso)} · ${escapeText(tip)}" aria-pressed="${isPTO || isFLSelected}" class="cal-day h-7 w-full rounded-md flex items-center justify-center text-[11px] tabular ${cls}">
+                            aria-label="${fmtShort(iso)} · ${escapeText(tip)}" aria-pressed="${isPTO || isFLSelected}" class="cal-day ${state.bridge.includes(iso)?'bridge-day':''} h-7 w-full rounded-md flex items-center justify-center text-[11px] tabular ${cls}">
                             ${d}
                             ${plannedDest ? `<span class="planned-dot"></span>` : ''}
                             <div class="cal-tip bg-ink text-white text-[10px] font-medium px-2 py-1 rounded-md shadow-hover">${escapeText(tip)}</div>
@@ -2076,7 +2122,157 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
         }
 
         // --- Tab Switching ---
+        // Only the optimiser owns these dates. Replanning always starts from the user's commitments.
+        const yearDates = getDateRangeArray('2027-01-01','2027-12-31');
+        const strategies = [
+            ['Most days off','Maximise total days across new breaks.'],
+            ['More getaways','Maximise break count, then minimise leave used.'],
+            ['Long escapes','Prioritise days in breaks of seven days or more, then total days.']
+        ];
+        function bridgeCandidates(base, cfg) {
+            const locked = new Set([...base.manual,...planned(base).flatMap(tripDays)]);
+            const available = yearDates.map(d=>!workday(d) || locked.has(d));
+            const blocked = new Set();
+            // Protect entire existing breaks including their adjacent weekends.
+            for (let i=0;i<365;i++) {
+                if (!locked.has(yearDates[i])) continue;
+                let a=i,b=i;
+                while (available[a-1]) a--;
+                while (available[b+1]) b++;
+                for(let k=a-cfg.gap;k<=b+cfg.gap;k++) blocked.add(k);
+                i=b;
+            }
+            const result=[];
+            for(let start=0;start<365;start++) {
+                if (available[start-1] || yearDates[start]<cfg.from) continue;
+                let p=0,f=0;
+                for(let end=start;end<365 && end-start<cfg.max;end++) {
+                    const d=yearDates[end];
+                    if (blocked.has(end) || d>cfg.until) break;
+                    if (workday(d)) FL_HOLIDAY_MAP[d] ? f++ : p++;
+                    if(p>cfg.pto || f>cfg.fl) break;
+                    const days=end-start+1;
+                    if(days<cfg.min || available[end+1] || p+f===days) continue;
+                    result.push({start,end,days,p,f});
+                }
+            }
+            return result;
+        }
+
+        // Weighted interval scheduling. Each row gives the best attainable score
+        // through that day for every remaining PTO and floating leave budget.
+        function bestBreaks(windows,cfg,mode) {
+            const stride=cfg.fl+1, width=(cfg.pto+1)*stride;
+            const scores=new Int32Array(366*width), picks=new Int32Array(scores.length);
+            const ends=Array.from({length:366},()=>[]);
+            windows.forEach((w,i)=>ends[w.end+1].push(i));
+            for(let day=1;day<=365;day++) {
+                scores.copyWithin(day*width,(day-1)*width,day*width);
+                for(const id of ends[day]) {
+                    const w=windows[id], prev=Math.max(0,w.start-cfg.gap);
+                    // Lexicographic priorities. At most 365 days and 62 leave dates.
+                    const cost=w.p+w.f;
+                    const value=mode===1 ? 100000-cost*400+w.days :
+                        ((mode===2 && w.days>=7 ? w.days*400 : 0)+w.days)*100-cost;
+                    for(let p=w.p;p<=cfg.pto;p++) for(let f=w.f;f<=cfg.fl;f++) {
+                        const slot=day*width+p*stride+f;
+                        const score=value+scores[prev*width+(p-w.p)*stride+f-w.f];
+                        if(score>scores[slot]) {
+                            scores[slot]=score;
+                            picks[slot]=id+1;
+                        }
+                    }
+                }
+            }
+            let day=365,p=cfg.pto,f=cfg.fl;
+            const breaks=[];
+            while(day>0) {
+                const id=picks[day*width+p*stride+f]-1;
+                if(id<0){day--;continue;}
+                const w=windows[id];
+                breaks.unshift(w);
+                day=w.start-cfg.gap;
+                p-=w.p; f-=w.f;
+            }
+            return breaks;
+        }
+
+        function bridgeDates(breaks) {
+            return breaks.flatMap(w=>yearDates.slice(w.start,w.end+1));
+        }
+        function describeBreak(w) {
+            const dates=yearDates.slice(w.start,w.end+1);
+            const details=dates.filter(d=>workday(d)||FIXED_HOLIDAY_MAP[d]).map(d=>
+                fmtShort(d)+' · '+(FIXED_HOLIDAY_MAP[d] || (FL_HOLIDAY_MAP[d]?'FL · '+FL_HOLIDAY_MAP[d]:'PTO')));
+            return `<li><b>${fmtShort(dates[0])} – ${fmtShort(dates.at(-1))}</b>
+                <p>${w.days} days off · ${w.p} PTO · ${w.f} FL</p>
+                <small>${details.join('<br>') || 'Weekend'}</small></li>`;
+        }
+        function groupedBreaks(dates) {
+            const groups=[];
+            for (const d of dates) {
+                const i=yearDates.indexOf(d);
+                if(!groups.length || groups.at(-1).end+1!==i) groups.push({start:i,end:i,days:0,p:0,f:0});
+                const g=groups.at(-1);
+                g.end=i;g.days++;
+                if(workday(d)) FL_HOLIDAY_MAP[d]?g.f++:g.p++;
+            }
+            return groups;
+        }
+        let scenarios=[];
+        function comparePlans() {
+            const output=byId('comparisons');
+            scenarios=[];
+            const base=recalculate({...state,bridge:[]});
+            const current=state.bridge || [];
+            byId('applied').innerHTML=current.length ?
+                `<details><summary>Applied plan · ${current.length} days off</summary>
+                <ul>${groupedBreaks(current).map(describeBreak).join('')}</ul></details>
+                <button onclick="applyScenario(-1)">Clear applied plan</button>`:'';
+            const cfg={from:byId('from-date').value,until:byId('until-date').value};
+            for(const name of ['reserve','min','max','gap','floating']) {
+                const input=byId('opt-'+name);
+                const n=Number(input.value);
+                if(input.value==='' || !Number.isInteger(n) || n<Number(input.min) || n>Number(input.max))
+                    return output.textContent='Check '+name+' — enter a whole number from '+input.min+' to '+input.max+'.';
+                cfg[name]=n;
+            }
+            if(!validDay(cfg.from)||!validDay(cfg.until)||cfg.from>cfg.until ||cfg.min>cfg.max)
+                return output.textContent='Check the 2027 date range and minimum and maximum lengths.';
+            cfg.pto=base.ptoAllowance-base.ptoDates.length-cfg.reserve;
+            cfg.fl=Math.min(cfg.floating,2-base.flDates.length);
+            if(issues(base).length) return output.textContent='Resolve existing plan warnings first.';
+            if(cfg.pto<0) return output.textContent='Your commitments leave only '+(cfg.pto+cfg.reserve)+' PTO days. Reduce the reserve to continue.';
+            const options=bridgeCandidates(base,cfg);
+            if(!options.length) return output.textContent='No suitable breaks. Try shorter stays, a smaller gap or a wider date range.';
+            scenarios=strategies.map((_,i)=>bestBreaks(options,cfg,i));
+            const distinct=new Set(scenarios.map(s=>JSON.stringify(s))).size;
+            output.innerHTML=`<p>${options.length} possible windows · ${cfg.pto} PTO and ${cfg.fl} FL available after commitments and reserve.
+                ${distinct<3?'Some goals favour the same dates.':''}</p><div class="compare-grid">`+
+                scenarios.map((plan,i)=>{
+                    const days=bridgeDates(plan), p=plan.reduce((n,w)=>n+w.p,0),f=plan.reduce((n,w)=>n+w.f,0);
+                    const active=days.join()===current.join();
+                    return `<article class="paper"><h3>${strategies[i][0]}</h3><p>${strategies[i][1]}</p>
+                        <strong>${days.length} days off</strong> · ${plan.length} breaks
+                        <p>${p} PTO + ${f} FL · ${cfg.pto+cfg.reserve-p} PTO left</p>
+                        <button onclick="applyScenario(${i})" ${active?'disabled':''}>${active?'Applied':current.length?'Replace plan':'Apply plan'}</button>
+                        <details><summary>Review all dates</summary><ul>${plan.map(describeBreak).join('')}</ul></details></article>`;
+                }).join('')+'</div>';
+        }
+        function applyScenario(index) {
+            if(index!==-1 && !scenarios[index]) return;
+            const bridge=index===-1?[]:bridgeDates(scenarios[index]);
+            const next=recalculate({...state,bridge});
+            if(issues(next).length) return showToast('Review your leave limits first');
+            if(!confirm((index===-1?'Clear optimiser dates?':'Use '+bridge.length+' days off across '+scenarios[index].length+' breaks?')+
+                ' Only optimiser dates will change. Your trips and manual leave stay in place.')) return;
+            state=next;
+            saveState();updateStats();renderCalendar();
+            showToast(index===-1?'Optimiser dates cleared':'Added to your calendar');
+        }
+
         function switchTab(tabName) {
+            if(tabName==='optimise') comparePlans();
             byId('settings').open = false;
             byId('balance').classList.toggle('hidden',tabName==='home');
             closeSuggestionDrawer();
@@ -2084,8 +2280,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tabName);
-                if (btn.dataset.tab === tabName) btn.setAttribute('aria-current','page');
+                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName));
+                if (btn.dataset.tab === (tabName==='optimise'?'home':tabName)) btn.setAttribute('aria-current','page');
                 else btn.removeAttribute('aria-current');
             });
             window.lucide?.createIcons();
