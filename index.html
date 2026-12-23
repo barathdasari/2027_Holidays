@@ -2,8 +2,8 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2027 TS Leave & Trip Planner — Hyderabad Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Away · Hyderabad Leave & Trip Planner 2027</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -182,122 +182,219 @@
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+    :root{--bg:#f8f7f1;--paper:#fffefa;--ink:#133e3b;--dim:#536c68;--line:#dae4db;--accent:#14665d;--mist:#e1f1e8;--sand:#ffd298}
+body.night{--bg:#0c2024;--paper:#142f34;--ink:#f2f8ee;--dim:#b5ccc6;--line:#365258;--accent:#9bdfcf;--mist:#204948;color-scheme:dark}
+html body{background:var(--bg);color:var(--ink);font-size:16px}
+body .hidden,[hidden]{display:none!important}
+.wrap{width:min(1200px,94%);margin:auto}
+main.wrap{margin:25px auto}
+.mast{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
+.mast .wrap,.brand,.tools,#main-tabs,.nav-tab,.rowtitle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mast .wrap{height:74px}
+.brand,.hero h1,.rowtitle h2,.metrics b,.post b{font-family:Georgia,serif;letter-spacing:-.04em;font-weight:bold}
+.brand{font-size:30px}
+.brand svg{color:#db6944;width:31px;height:31px}
+.mast small,.metrics small,.hero small{font:700 11px 'PT Sans',sans-serif;letter-spacing:.12em}
+.brand small{border-left:1px solid var(--line);padding-left:10px}
+#main-tabs{gap:3px}
+.mast .nav-tab,.tools button,summary{padding:12px;cursor:pointer;font-size:14px;font-weight:bold;color:var(--dim);border-radius:14px;gap:6px}
+.mast .nav-tab.active,.tools button:hover,summary:hover,.mast .nav-tab:hover{color:var(--accent);background:var(--mist)}
+.nav-tab svg,.tools svg{width:18px;height:18px}
+#board-badge{font-size:11px;border-radius:20px;padding:0 5px;background:var(--ink);color:var(--paper)}
+.tools{gap:2px;position:relative}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+.paper,.trip-card,body .bg-surface,body [id^="month-card-"]{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 24px #17362906}
+.pop{position:absolute;right:0;top:100%;width:230px;padding:16px;display:grid;box-shadow:0 16px 55px #00191530}
+.pop button{text-align:left}
+.pop input{width:70px;border:1px solid var(--line);background:var(--bg);padding:6px;border-radius:8px}
+.hero{position:relative;isolation:isolate;background:#0b413e;border-radius:28px;overflow:hidden;color:white}
+.hero svg{position:absolute;right:0;height:100%;width:65%;z-index:-2}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b413e 35%,transparent 70%);z-index:-1}
+.hero>div{padding:44px 5%}
+.hero small{color:#fdda9f}
+.hero h1{font-size:clamp(40px,5.5vw,76px);line-height:1.1;margin:12px 0}
+.hero p{max-width:45%;line-height:1.5;color:#e2f3ed}
+.hero button{margin:22px 7px 0 0;padding:12px 19px;font-weight:bold;border-radius:100px;border:1px solid #ffffff70;font-size:15px}
+.hero button:first-of-type{color:#133e3b;background:var(--sand);border-color:transparent}
+.hero button:hover{background:white;color:#133e3b}
+.metrics,#strip,#picks{display:grid;gap:14px}
+.metrics{grid-template-columns:repeat(5,1fr);margin:20px 0;padding:24px 14px;gap:0;color:var(--dim);font-size:13px}
+.metrics>div{padding:0 16px;border-left:1px solid var(--line)}
+.metrics>div:first-child{border:0}
+.metrics b{overflow-wrap:anywhere;display:block;color:var(--ink);font-size:32px;margin:5px 0;line-height:1.2}
+.metrics em{font:16px 'PT Sans',sans-serif;color:var(--dim)}
+.metrics progress{width:95%;height:9px;accent-color:#278275}
+#fl-bar{accent-color:#e89854}
+.year{padding:23px 28px;margin-bottom:30px}
+.rowtitle{margin-bottom:16px;font-size:14px;color:var(--dim)}
+.rowtitle h2{font-size:27px;color:var(--ink);line-height:1.15}
+#strip{grid-template-columns:repeat(12,1fr);gap:7px}
+#strip button{background:var(--bg);border-radius:12px;padding:9px 0;font-size:13px}
+#strip strong{display:block;font-size:17px}
+#strip .travel{box-shadow:inset 0 -4px #e87e56}
+#strip .used,#strip button:hover{background:var(--mist);color:var(--accent)}
+#picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.post{overflow:hidden;text-align:left;transition:transform .2s}
+.post:hover{transform:translateY(-4px)}
+.post img{width:100%;height:180px;object-fit:cover}
+.post>div{padding:18px;color:var(--dim);font-size:14px}
+.post b{display:block;color:var(--ink);font-size:24px;line-height:1.25;margin:6px 0;overflow-wrap:anywhere}
+#balance:not(.hidden){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;font-size:14px;color:var(--dim)}
+#plan-status:not(:empty){padding:12px}
+body .text-muted{color:var(--dim)}
+body .text-ink{color:var(--ink)}
+body .border-line{border-color:var(--line)}
+body .bg-canvas{background:var(--bg)}
+body .text-sage{color:var(--accent)}
+body .bg-sage-soft{background:var(--mist)}
+body .bg-sage,body .bg-ink{background:#11594f}
+body .bg-amber-soft{color:#89520b}
+body .bg-coral-soft{color:#983d2c}
+body .trip-card>div:first-child{height:205px}
+body .trip-card>div:nth-child(2){padding:20px}
+body .trip-card h3{font:700 24px Georgia,serif;overflow-wrap:anywhere}
+#calendar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body .cal-day{height:36px;font-size:14px;border-radius:10px}
+body .cal-day.bg-slate{background:#406a94}
+body .cal-day.bg-amber{background:#945817}
+body .cal-tip{white-space:normal;width:145px;visibility:hidden}
+.cal-day:hover .cal-tip{visibility:visible}
+.cal-day:nth-child(7n+1) .cal-tip{left:65px}
+.cal-day:nth-child(7n) .cal-tip{left:calc(100% - 65px)}
+.monthbar{display:flex;align-items:center;gap:10px;margin:18px 0;flex-wrap:wrap}
+.monthbar select,.monthbar button{border-radius:12px;background:var(--mist);padding:10px 14px;color:var(--ink);font-weight:bold}
+#calendar-grid.focused{grid-template-columns:1fr;max-width:730px;margin:auto}
+.focused .cal-day{height:54px;font-size:17px}
+#suggestion-drawer{border-radius:0}
+#suggestion-drawer:not(.open){visibility:hidden}
+#suggestion-drawer.open{visibility:visible}
+:focus-visible{outline:3px solid #df8051;outline-offset:2px}
+body.night [class*="bg-surface/"],body.night footer,body.night input{background:var(--paper);color:var(--ink)}
+body.night [class*="bg-canvas/"]{background:var(--bg)}
+body.night [class*="bg-sage-soft/"]{background:var(--mist)}
+body.night .bg-slate-soft{color:#28557d}
+body.night .bg-lavender-soft{color:#594381}
+body.night .bg-amber-soft{color:#89520b}
+body.night .bg-coral-soft{color:#983d2c}
+body.night .text-coral:not(.bg-coral-soft){color:#ffac97}
+body.night .text-slate:not(.bg-slate-soft){color:#abcdf5}
+body.night .text-lavender:not(.bg-lavender-soft){color:#dac1ff}
+body.night .text-amber:not(.bg-amber-soft){color:#ffcd86}
+@media(max-width:1000px){
+.brand small{display:none}
+#calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics>div{padding:0 9px}
+.metrics b{font-size:25px}
+.mast .nav-tab{padding:10px 7px}
+}
+@media(max-width:800px){
+.mast .wrap{height:60px}
+#main-tabs{position:fixed;bottom:0;left:0;right:0;padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -5px 24px #1736290b}
+.mast .nav-tab{flex:1;flex-direction:column;justify-content:center;font-size:11px;padding:8px 0;gap:4px}
+#board-badge{display:none}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(90px + env(safe-area-inset-bottom));left:12px;right:12px}
+main.wrap{margin:15px auto}
+#strip{grid-template-columns:repeat(6,1fr)}
+.metrics{grid-template-columns:1fr 1fr;gap:18px 0;padding:18px 10px}
+.metrics>div:nth-child(odd){border:0}
+.metrics>div:last-child{grid-column:span 2;border-top:1px solid var(--line);padding-top:12px}
+.metrics>div:last-child b{display:inline;margin:0 12px;font-size:21px}
+#picks{grid-template-columns:1fr}
+.year{padding:16px}
+.rowtitle h2{font-size:22px}
+.rowtitle span{text-align:right;font-size:12px}
+.hero svg{width:100%;height:170px;bottom:0}
+.hero:after{background:linear-gradient(#0b413e calc(100% - 171px),transparent calc(100% - 100px))}
+.hero>div{padding:24px 6% 145px}
+.hero p{max-width:100%;font-size:15px}
+.hero button{padding:11px 12px;font-size:14px;margin-top:15px}
+}
+@media(max-width:700px){
+#calendar-grid{grid-template-columns:1fr}
+#view-calendar>div:first-child,body [id^="month-card-"]{padding:10px}
+body .cal-day,.focused .cal-day{height:43px}
+.cal-tip{display:none}
+#view-vault table,#view-vault tbody,#view-vault td{display:block;min-width:0;width:100%;text-align:left}
+#view-vault thead{display:none}
+#view-vault tr{display:block;padding:12px 0}
+#view-vault td{padding:4px;white-space:normal}
+body input,body textarea{font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Sticky Header & Compact Summary Bar -->
-    <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-line">
-        <div class="w-full px-4 sm:px-6 lg:px-8">
-            <!-- Top Row: Brand + Live Counters -->
-            <div class="py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-sage-soft border border-sage/25 flex items-center justify-center text-sage shrink-0">
-                        <i data-lucide="compass" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h1 class="font-heading font-semibold text-xl sm:text-2xl text-ink leading-tight">
-                                2027 TS Leave & Trip Planner
-                            </h1>
-                            <span class="font-heading font-medium text-[11px] bg-sage-soft text-sage px-2.5 py-0.5 rounded-full border border-sage/20">
-                                Hyderabad · TS
-                            </span>
-                        </div>
-                        <p class="text-xs text-muted mt-0.5">
-                            10 Fixed Holidays + 2 Floating Holidays · Nothing pre-locked — toggle on only the trips you want.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Live Summary Metrics (Starts at 0) -->
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                    <div class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2">
-                        <i data-lucide="briefcase" class="w-4 h-4 text-slate shrink-0"></i>
-                        <div class="leading-tight">
-                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">PTO Used</div>
-                            <div class="font-heading font-semibold text-sm tabular flex items-center gap-1">
-                                <span id="stat-pto">0</span>
-                                <span class="text-muted font-normal">/</span>
-                                <input id="pto-allowance-input" type="number" min="0" max="60" value="18" title="Edit your annual PTO allowance"
-                                    class="w-9 bg-canvas border border-line rounded px-1 text-center text-xs font-semibold tabular focus:outline-none focus:border-sage">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="fl-pill" class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2 transition-colors">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-lavender shrink-0"></i>
-                        <div class="leading-tight">
-                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">Floating (FL)</div>
-                            <div class="font-heading font-semibold text-sm tabular">
-                                <span id="stat-fl">0</span> <span class="text-muted font-normal">/ 2</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2">
-                        <i data-lucide="sun" class="w-4 h-4 text-amber shrink-0"></i>
-                        <div class="leading-tight">
-                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">Days Off</div>
-                            <div class="font-heading font-semibold text-sm tabular flex items-center gap-1">
-                                <span id="stat-days-off">0</span>
-                                <span class="text-[10px] text-muted font-body font-normal" title="5 built-in 3-day weekends (15 baseline days off) available with 0 PTO">selected</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-surface border border-line rounded-xl px-3 py-1.5 shadow-soft flex items-center gap-2">
-                        <i data-lucide="luggage" class="w-4 h-4 text-coral shrink-0"></i>
-                        <div class="leading-tight">
-                            <div class="text-[10px] uppercase tracking-wide text-muted font-bold">Trips Planned</div>
-                            <div class="font-heading font-semibold text-sm tabular" id="stat-trips">0</div>
-                        </div>
-                    </div>
-
-                    <button onclick="resetAllSelections()" title="Reset all PTO, FL, and planned trips"
-                        class="bg-surface hover:bg-coral-soft text-muted hover:text-coral border border-line hover:border-coral/35 rounded-xl px-3 py-2 shadow-soft font-heading font-medium text-xs flex items-center gap-1.5 cursor-pointer transition-colors col-span-2 sm:col-span-1 justify-center">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset All
-                    </button>
-                </div>
-            </div>
-
-            <!-- 4 Clean Interactive Tabs (12-Month Calendar is Default) -->
-            <nav id="main-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
-                <button data-tab="calendar" class="nav-tab active font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
-                    <i data-lucide="calendar-days" class="w-4 h-4"></i> 12-Month Calendar
-                </button>
-                <button data-tab="planner" class="nav-tab font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
-                    <i data-lucide="compass" class="w-4 h-4"></i> Suggested Trips
-                </button>
-                <button data-tab="board" class="nav-tab font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
-                    <i data-lucide="clipboard-list" class="w-4 h-4"></i> My Trip Board
-                    <span id="board-badge" class="bg-line text-ink text-[11px] font-semibold px-1.5 py-0.2 rounded-full tabular">0</span>
-                </button>
-                <button data-tab="vault" class="nav-tab font-heading font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-muted hover:text-ink hover:bg-surface">
-                    <i data-lucide="book-open" class="w-4 h-4"></i> Holiday Vault
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="w-full px-4 sm:px-6 lg:px-8 py-6 flex-grow">
-
-        <div class="flex flex-wrap gap-3 items-center text-xs mb-3">
-            <span id="travel-summary" class="mr-auto font-bold"></span>
-            <button class="underline" onclick="downloadPlan()">Download backup</button>
-            <button class="underline" onclick="document.getElementById('restore-file').click()">Restore backup</button>
-            <input type="file" id="restore-file" accept=".json" hidden onchange="restorePlan(this)">
-        </div>
-        <p id="plan-status" role="status" class="text-sm text-coral mb-3"></p>
-
+<header class="mast">
+ <div class="wrap">
+  <button class="brand" onclick="switchTab('home')"><i data-lucide="compass"></i>Away <small>HYD · 2027</small></button>
+  <nav id="main-tabs" aria-label="Planner">
+   <button data-tab="home" class="nav-tab active" aria-current="page"><i data-lucide="house"></i>Overview</button>
+   <button data-tab="calendar" class="nav-tab"><i data-lucide="calendar-days"></i>Calendar</button>
+   <button data-tab="planner" class="nav-tab"><i data-lucide="map"></i>Explore</button>
+   <button data-tab="board" class="nav-tab"><i data-lucide="luggage"></i>Trips <span id="board-badge">0</span></button>
+   <button data-tab="vault" class="nav-tab"><i data-lucide="book-open"></i>Holidays</button>
+  </nav>
+  <div class="tools">
+   <button id="theme" aria-label="Toggle dark mode" onclick="toggleTheme()"><i data-lucide="moon"></i></button>
+   <details id="settings"><summary>Settings</summary>
+    <div class="paper pop">
+     <label>Annual PTO <input id="pto-allowance-input" type="number" min="0" max="60" value="18"></label>
+     <button onclick="downloadPlan()">Download backup</button>
+     <button onclick="document.getElementById('restore-file').click()">Restore backup</button>
+     <input type="file" id="restore-file" accept=".json" hidden onchange="restorePlan(this)">
+     <button class="text-coral" onclick="resetAllSelections()">Reset selections</button>
+    </div>
+   </details>
+  </div>
+ </div>
+</header>
+<main class="wrap flex-grow">
+ <p id="plan-status" role="status" class="text-sm text-coral"></p>
+ <section id="view-home" class="tab-view">
+  <div class="hero">
+   <svg viewBox="0 0 720 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8dd4ce"/><stop offset=".72" stop-color="#ffe2ac"/></linearGradient></defs>
+    <path fill="url(#sky)" d="M0 0H720V320H0z"/>
+    <circle cx="538" cy="137" r="79" fill="#fff0bd"/>
+    <path fill="#ed996f" d="M0 230L290 189 415 117 518 199 626 121 720 169V320H0"/>
+    <path fill="#539990" d="M0 208L208 111 374 205 454 176 566 225 720 95V320H0"/>
+    <path fill="#aedace" d="M0 222H720V320H0"/>
+    <path fill="#fff2c5" d="M482 225h96l-60 5h44l-90 6 34-5zM496 242h70l-51 4zM531 255h33l-53 4z"/>
+    <path fill="#18665f" d="M0 115Q168 111 332 209T481 253L0 302M720 146L625 225 574 244 720 242"/>
+    <path fill="#0b413e" d="M0 199Q140 171 319 257T720 238V320H0"/>
+    <g fill="none" stroke="#114e4b" stroke-width="3" stroke-linecap="round"><path d="M573 77q9 -3 14 5q3 -9 13 -10M617 52q6 -2 10 4q2 -7 9 -8"/></g>
+   </svg>
+   <div><small>HYDERABAD &nbsp; / &nbsp; LEAVE PLANNER 2027</small>
+    <h1>Your year away.</h1>
+    <p id="intro"></p>
+    <button onclick="switchTab('planner')">Explore trips <span>↗</span></button>
+    <button onclick="switchTab('calendar')">Open calendar</button>
+   </div>
+  </div>
+  <div class="metrics paper" aria-live="polite">
+   <div><small>PTO USED</small><b><span id="stat-pto"></span><em id="quota"></em></b><progress id="pto-bar" aria-label="PTO used"></progress></div>
+   <div id="fl-pill"><small>FLOATING LEAVE</small><b><span id="stat-fl"></span><em> / 2</em></b><progress id="fl-bar" max="2" aria-label="Floating leave used"></progress></div>
+   <div><small>DAYS OFF</small><b id="stat-days-off"></b>Across selected breaks</div>
+   <div><small>TRIPS</small><b id="stat-trips"></b><span id="travel-summary"></span></div>
+   <div><small>TRIP BUDGETS</small><b id="spend"></b>Estimated total</div>
+  </div>
+  <div class="paper year"><div class="rowtitle"><h2>2027 at a glance</h2><span>PTO + FL used · Coral marks trips</span></div>
+   <div id="strip"></div>
+  </div>
+  <div class="rowtitle"><h2 id="pick-title">Weekend escapes</h2><button onclick="switchTab('planner')">All ideas →</button></div>
+  <div id="picks"></div>
+ </section>
+ <div id="balance" class="hidden"></div>
         <!-- TAB 1 (DEFAULT): INTERACTIVE 12-MONTH CALENDAR -->
-        <section id="view-calendar" class="tab-view">
+        <section id="view-calendar" class="tab-view hidden">
             <div class="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-card">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
                     <div>
-                        <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">2027 Interactive Leave Calendar</h2>
-                        <p class="text-sm text-muted">Click any <strong>weekday</strong> to toggle PTO or any <strong>FL Option</strong> to bridge holidays. Trip suggestions pop up automatically.</p>
+                        <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">Leave calendar</h2>
+                        <p class="text-sm text-muted">Select any <strong>weekday</strong> to toggle PTO or any <strong>FL Option</strong> to bridge holidays. Trip suggestions pop up automatically.</p>
                     </div>
                     <!-- Clear Color Legend -->
                     <div class="flex flex-wrap items-center gap-2 text-xs font-heading font-medium">
@@ -318,7 +415,14 @@
                         </span>
                     </div>
                 </div>
-                <div id="calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div class="monthbar">
+                    <select id="month-select" aria-label="Calendar month" onchange="setMonth(this.value)">
+                        <option value="-1">Full year</option><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+                    </select>
+                    <button aria-label="Previous month" onclick="setMonth(monthFocus<=0?11:monthFocus-1)">←</button>
+                    <button aria-label="Next month" onclick="setMonth((monthFocus+1)%12)">→</button>
+                </div>
+                <div id="calendar-grid"  class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     <!-- Populated by JS -->
                 </div>
             </div>
@@ -326,6 +430,7 @@
 
         <!-- TAB 2: SUGGESTED TRIPS -->
         <section id="view-planner" class="tab-view hidden">
+            <div class="rowtitle"><h2>Explore trips</h2></div>
             <!-- Calm Toolbar: Filter Pills + Subtle Actions -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
                 <div id="filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -357,7 +462,7 @@
             <div class="mb-5 bg-sage-soft/70 border border-sage/20 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink">
                 <span class="flex items-center gap-2">
                     <i data-lucide="info" class="w-4 h-4 text-sage shrink-0"></i>
-                    <span>Baseline: You already have <strong>5 built-in 3-day weekends (15 days off)</strong> with 0 PTO. Toggle any suggestion below to add it to your plan & auto-select its dates on the calendar.</span>
+                    <span>Choose <strong>0-Leave Weekends</strong> for breaks that use no PTO or floating leave. Toggle any suggestion below to add it to your plan & auto-select its dates on the calendar.</span>
                 </span>
             </div>
 
@@ -396,7 +501,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                     <div>
                         <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">2027 TS Holiday Vault</h2>
-                        <p class="text-sm text-muted">Official 10 Fixed Telangana holidays + 4 popular Floating Holiday options.</p>
+                        <p class="text-sm text-muted">10 fixed dates and 4 floating options. Check dates against your employer’s calendar.</p>
                     </div>
                     <div class="relative w-full sm:w-72">
                         <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -537,7 +642,7 @@
     </aside>
 
     <!-- Subtle Toast -->
-    <div id="toast" class="fixed bottom-5 right-5 z-[999] hidden bg-ink text-white font-heading font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-hover flex items-center gap-2">
+    <div role="status" id="toast" class="fixed bottom-5 right-5 z-[999] hidden bg-ink text-white font-heading font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-hover flex items-center gap-2">
         <i data-lucide="check" class="w-4 h-4 text-emerald-300"></i>
         <span id="toast-msg">Saved</span>
     </div>
@@ -545,7 +650,7 @@
     <footer class="border-t border-line bg-surface/80 backdrop-blur-sm mt-10">
         <div class="w-full px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
             <span>2027 Telangana (TS) Leave & Trip Planner · Hyderabad Edition</span>
-            <span>All selections, budgets, and notes auto-save locally in your browser.</span>
+            <span>Saved on this device · Back up your plan in Settings.</span>
         </div>
     </footer>
 
@@ -1243,11 +1348,64 @@
         }
 
         // --- Stats Update (Live from Calendar PTO/FL + Planned Trips) ---
+        const byId = id => document.getElementById(id);
+        let monthFocus = -1;
+        function setMonth(index) {
+            monthFocus = Math.min(11, Math.max(-1, Number(index)));
+            byId('month-select').value = String(monthFocus);
+            renderCalendar();
+        }
+        function jumpMonth(index) {
+            setMonth(index);
+            switchTab('calendar');
+        }
+        function setTheme(dark) {
+            document.body?.classList.toggle('night',dark);
+            byId('theme').setAttribute?.('aria-pressed',String(dark));
+            byId('theme').innerHTML = '<i data-lucide="' + (dark?'sun':'moon') + '"></i>';
+            window.lucide?.createIcons();
+        }
+        function toggleTheme() {
+            const dark = !document.body.classList.contains('night');
+            setTheme(dark);
+            try { localStorage.setItem('away-theme',dark?'dark':'light'); } catch {}
+        }
+        function renderOverview() {
+            const trips = planned(state).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+            const cost = trips.reduce((sum,t)=>sum+Number(getTripCustom(t).budget),0);
+            const left = state.ptoAllowance - state.ptoDates.length;
+            const flLeft = 2 - state.flDates.length;
+            const balance = left<0 || flLeft<0 ? "Over allowance · Check your plan" : left + ' PTO days and ' + flLeft + ' floating holidays remaining';
+            byId('intro').textContent = left<0 || flLeft<0 ? 'Review your leave allowance in Settings.' : balance + '.';
+            byId('balance').innerHTML = '<span>'+escapeText(balance)+'</span><button onclick="switchTab(\'home\')">Year overview →</button>';
+            byId('quota').textContent = ' / '+state.ptoAllowance;
+            byId('pto-bar').max = state.ptoAllowance || 1;
+            byId('pto-bar').value = state.ptoDates.length;
+            byId('fl-bar').value = state.flDates.length;
+            byId('spend').textContent = '₹'+cost.toLocaleString('en-IN');
+            byId('strip').innerHTML = Array.from({length:12},(_,i)=>{
+                const name = new Date(2027,i,1).toLocaleString('en-US',{month:'short'});
+                const count = [...state.ptoDates,...state.flDates].filter(d=>parseISO(d).getMonth()===i).length;
+                const travelling = trips.some(t=>parseISO(t.startDate).getMonth()<=i && parseISO(t.endDate).getMonth()>=i);
+                return `<button onclick="jumpMonth(${i})" class="${count?'used':''} ${travelling?'travel':''}"
+                    aria-label="${name}, ${count} leave days${travelling?', trip planned':''}">${name}<strong>${count}</strong></button>`;
+            }).join('');
+            const picks = trips.length ? trips.slice(0,3) : TRIPS.filter(t=>!t.pto && !t.fl).slice(0,3);
+            byId('pick-title').textContent = trips.length?'From your trip board':'Escapes with no leave';
+            byId('picks').innerHTML = picks.map(t=>{
+                const c=getTripCustom(t);
+                return `<button class="post paper" onclick="openModal('${t.id}')">
+                  <div style="background:${t.fallbackGrad};padding:0;height:180px">
+                  <img src="${t.img}" alt="" loading="lazy" onerror="this.hidden=true"></div>
+                  <div>${escapeText(t.dateRange)}<b>${escapeText(c.destination)}</b>
+                  ${t.daysOff} days · ${t.pto} PTO · ${t.fl} FL · ₹${Number(c.budget).toLocaleString('en-IN')}</div></button>`;
+            }).join('');
+        }
         function updateStats() {
+            renderOverview();
             document.getElementById('plan-status').textContent = [notice,...issues(state)].filter(Boolean).join(' ');
             document.getElementById('travel-summary').textContent =
-                new Set(planned(state).flatMap(tripDays)).size + ' travel days · ' +
-                state.manual.length + ' manually selected leave days';
+                new Set(planned(state).flatMap(tripDays)).size + ' travel days';
             const pto = state.ptoDates.length;
             const fl = state.flDates.length;
             const daysOff = computeSelectedWindowsDaysOff();
@@ -1568,7 +1726,9 @@
                 });
             });
 
+            container.classList.toggle('focused',monthFocus >= 0);
             container.innerHTML = months.map((mName, mIdx) => {
+                if (monthFocus >= 0 && monthFocus !== mIdx) return '';
                 const firstDay = new Date(2027, mIdx, 1).getDay();
                 const daysInMonth = new Date(2027, mIdx + 1, 0).getDate();
                 let cells = '';
@@ -1607,10 +1767,10 @@
 
                     cells += `
                         <button type="button" onclick="handleCalendarDayClick('${iso}')"
-                            class="cal-day h-7 w-full rounded-md flex items-center justify-center text-[11px] tabular ${cls}">
+                            aria-label="${fmtShort(iso)} · ${escapeText(tip)}" aria-pressed="${isPTO || isFLSelected}" class="cal-day h-7 w-full rounded-md flex items-center justify-center text-[11px] tabular ${cls}">
                             ${d}
                             ${plannedDest ? `<span class="planned-dot"></span>` : ''}
-                            <div class="cal-tip bg-ink text-white text-[10px] font-medium px-2 py-1 rounded-md shadow-hover">${tip}</div>
+                            <div class="cal-tip bg-ink text-white text-[10px] font-medium px-2 py-1 rounded-md shadow-hover">${escapeText(tip)}</div>
                         </button>`;
                 }
                 return `
@@ -1749,6 +1909,7 @@
 
         function viewOnCalendar(isoDate) {
             const mIdx = parseISO(isoDate).getMonth();
+            setMonth(mIdx);
             switchTab('calendar');
             setTimeout(() => {
                 const card = document.getElementById(`month-card-${mIdx}`);
@@ -1856,6 +2017,7 @@
             c.destination = document.getElementById('modal-dest-input').value.trim() || t.destination;
             c.budget = amount;
             c.notes = document.getElementById('modal-notes-input').value.trim();
+            renderOverview();
             saveState();
             renderPlannerCards();
             renderCalendar();
@@ -1873,10 +2035,16 @@
 
         // --- Tab Switching ---
         function switchTab(tabName) {
+            byId('settings').open = false;
+            byId('balance').classList.toggle('hidden',tabName==='home');
+            closeSuggestionDrawer();
+            window.scrollTo?.(0,0);
             document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             document.querySelectorAll('.nav-tab').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabName);
+                if (btn.dataset.tab === tabName) btn.setAttribute('aria-current','page');
+                else btn.removeAttribute('aria-current');
             });
             window.lucide?.createIcons();
         }
@@ -1920,8 +2088,20 @@
             if (e.target.id === 'detail-modal') closeModal();
         });
 
+        document.addEventListener?.('click', e => {
+            if (!byId('settings').contains(e.target)) byId('settings').open = false;
+        });
+        document.addEventListener?.('keydown', e => {
+            if (e.key !== 'Escape') return;
+            byId('settings').open = false;
+            closeModal();
+            closeSuggestionDrawer();
+        });
         // Init
         window.addEventListener('DOMContentLoaded', () => {
+            let dark = false;
+            try { dark = localStorage.getItem('away-theme') === 'dark'; } catch {}
+            setTheme(dark);
             updateStats();
             renderPlannerCards();
             renderCalendar();

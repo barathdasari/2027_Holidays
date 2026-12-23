@@ -4,11 +4,22 @@ const vm = require('node:vm');
 const html = require('node:fs').readFileSync('index.html','utf8');
 const script = html.split('<script>').pop().split('</script>')[0];
 const data = new Map(), elements = new Map();
+const classes = () => {
+    const names = new Set();
+    return {
+        add(...args){ args.forEach(name=>names.add(name)); },
+        remove(...args){ args.forEach(name=>names.delete(name)); },
+        contains(name){ return names.has(name); },
+        toggle(name,force){ if(force) names.add(name); else names.delete(name); }
+    };
+};
 const document = {
-    querySelectorAll: () => [],
+    body:{classList:classes()},
+    querySelectorAll: selector => selector === '.tab-view'
+        ? ['home','calendar','planner','board','vault'].map(tab=>document.getElementById('view-'+tab)) : [],
     getElementById(id) {
         if (!elements.has(id)) elements.set(id, {
-            addEventListener(){},classList:{add(){},remove(){},toggle(){}}, style:{}, value:''
+            addEventListener(){},classList:classes(), style:{}, value:''
         });
         return elements.get(id);
     }
@@ -20,7 +31,23 @@ const context = vm.createContext({
 });
 vm.runInContext(script,context);
 vm.runInContext(`(async () => {
+    assert.equal(byId('strip').innerHTML.match(/jumpMonth/g).length,12);
+    assert.equal(byId('picks').innerHTML.match(/openModal/g).length,3);
+    assert.equal(byId('spend').textContent,'₹0');
+    jumpMonth(1);
+    assert.equal(byId('calendar-grid').innerHTML.match(/handleCalendarDayClick/g).length,28);
+    assert(byId('view-home').classList.contains('hidden'));
+    assert(!byId('view-calendar').classList.contains('hidden'));
+    setMonth(-1);
+    assert.equal(byId('calendar-grid').innerHTML.match(/handleCalendarDayClick/g).length,365);
+    switchTab('home');
+    toggleTheme();
+    assert(document.body.classList.contains('night'));
+    toggleTheme();
     toggleTrip('jan-ny');
+    assert.equal(byId('travel-summary').textContent,'3 travel days');
+    assert.equal(byId('spend').textContent,'₹8,500');
+    assert(byId('strip').innerHTML.includes('trip planned'));
     assert.equal(computeSelectedWindowsDaysOff(),3);
     toggleTrip('may-bakrid');
     toggleTrip('may-bakrid-fl');
