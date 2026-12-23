@@ -16,7 +16,7 @@ const classes = () => {
 const document = {
     body:{classList:classes()},
     querySelectorAll: selector => selector === '.tab-view'
-        ? ['home','calendar','planner','board','vault','optimise','finder','fund'].map(tab=>document.getElementById('view-'+tab)) : [],
+        ? ['home','calendar','planner','board','vault','optimise','finder','fund','journey'].map(tab=>document.getElementById('view-'+tab)) : [],
     getElementById(id) {
         if (!elements.has(id)) elements.set(id, {
             addEventListener(){},classList:classes(), style:{}, value:''
@@ -25,7 +25,7 @@ const document = {
     }
 };
 const context = vm.createContext({
-    assert, document, window:{addEventListener:(name,fn)=>fn()},
+    assert, Buffer, document, window:{addEventListener:(name,fn)=>fn()},
     localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},
     confirm:()=>true, alert(){}, location:{reload(){}}, setTimeout(){}, clearTimeout(){}
 });
@@ -233,6 +233,49 @@ vm.runInContext(`(async () => {
     assert.equal(scenarios.length,3);
     assert(scenarios.every(plan=>plan.length<=10));
     assert(byId('comparisons').innerHTML.includes('Funded by departure'));
+    state=validate({version:3,selected:['may-bakrid-fl'],customTrips:[],manual:['2027-05-18'],ptoAllowance:18,custom:{}});
+    const trip=findTripById('may-bakrid-fl');
+    const details={...journal(trip),status:'Booked',leave:'Approved',days:['<img src=x>','Walk'],
+        bookings:[{kind:'Hotel',name:'Lake & Hill',ref:'PRIVATE-123',date:'2027-05-15',time:'14:00',deadline:'2027-05-01'}]};
+    assert.equal(setJournal(trip,details),'');
+    assert.equal(countdown(trip,'2027-05-14'),'1 day to go');
+    assert.equal(countdown(trip,'2027-05-15'),'Starts today');
+    getTripCustom(trip).destination='Bali, Indonesia; '+ 'ర'.repeat(45);
+    const cal=calendarFile([trip]);
+    assert(cal.includes('DTEND;VALUE=DATE:20270524'));
+    assert(cal.includes('DTSTART;VALUE=DATE:20270501'));
+    assert(!cal.includes('PRIVATE-123'));
+    assert(cal.split(String.fromCharCode(13,10)).every(line=>Buffer.byteLength(line)<=75));
+    assert(!tripSheet(trip,false).includes('PRIVATE-123'));
+    assert(tripSheet(trip,true).includes('PRIVATE-123'));
+    assert(tripSheet(trip,true).includes('&lt;img'));
+    assert(suggestedKit(trip).includes('Travel insurance'));
+    saveState();
+    assert.deepEqual(loadPlan().custom[trip.id].journal,details);
+    assert(!validJournal({...details,bookings:[{...details.bookings[0],deadline:'2027-02-30'}]}));
+    setJournal(trip,{...details,status:'Cancelled'});
+    assert.equal(planned(state).length,0);
+    getTripCustom(trip).actual=[500,null,null,null,null,null];
+    assert.equal(commitments()[0].cost,500);
+    assert.deepEqual(state.ptoDates,['2027-05-18']);
+    assert(!calendarFile([trip]).includes('BEGIN:VEVENT'));
+    toggleTrip('may-bakrid');
+    assert(setJournal(trip,details).length>0);
+    assert.equal(journal(trip).status,'Cancelled');
+    toggleTrip('may-bakrid');
+    assert.equal(setJournal(trip,details),'');
+    assert.equal(state.ptoDates.length,3);
+    const past=manualTrip('journal-100','Singapore','2026-10-23','2026-10-28');
+    state.journeys.push(past);
+    setJournal(past,{...journal(past),status:'Completed',rating:5});
+    assert.equal(planned(state).length,1);
+    saveState();
+    assert.equal(loadPlan().journeys[0].daysOff,6);
+    assert.equal(loadPlan().custom[past.id].journal.rating,5);
+    manageTrip(past.id);
+    assert(byId('journey-form').innerHTML.includes('Day 6'));
+    renderTripBoard();
+    assert(byId('history-count').textContent.includes('5.0/5'));
     state=original;
     localStorage.setItem(KEY,'broken');
     assert.equal(loadPlan().selected.length,0);

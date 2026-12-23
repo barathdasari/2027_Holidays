@@ -51,7 +51,7 @@
         }
     </script>
 
-    <style>
+    <style id="away-css">
         html,body,button,input,textarea,select {font-family:"DM Sans",system-ui,sans-serif}
         body {
             background-color: #FAF9F6;
@@ -420,6 +420,32 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
 #fund-link{padding:12px 20px;margin-bottom:12px}
 #fund-link b{font-size:21px}
 #comparisons .warning{color:var(--ink);background:var(--mist);padding:10px;border-radius:10px}
+.journey-tools,#journey-form{padding:20px;font-size:14px;line-height:1.6;margin-bottom:18px}
+.journey-tools p,#journey-form p{color:var(--dim);margin:10px 0}
+.journey-tools summary{padding-left:0;color:var(--accent);font-size:17px}
+.journey-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.journey-actions button:not(.find-link),.booking button{color:var(--accent);font-weight:600;text-decoration:underline}
+#journey-form{max-width:850px;margin:auto}
+#journey-form h3{font:600 26px "Barlow Condensed",sans-serif;margin:24px 0 8px}
+#journey-form label{display:block;font-weight:600}
+#journey-form :is(input,textarea,select),.journey-tools select{display:block;font:400 16px system-ui;padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;min-width:0;background:var(--bg);color:var(--ink);margin:5px 0 12px}
+.journey-tools select{display:inline;width:auto;margin:0 8px}
+.booking{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px;padding:16px;border:1px solid var(--line);border-radius:18px;margin-bottom:15px;min-width:0}
+.savebar{position:sticky;bottom:0;background:var(--paper);padding:12px 0;border-top:1px solid var(--line)}
+#journey-error{color:var(--ink);margin-left:10px}
+#history-count{color:var(--accent);font-weight:600}
+#board-content>div{flex-wrap:wrap}
+#board-content .journey-actions{width:100%;border-top:1px solid var(--line);padding-top:12px}
+#print-sheet{display:none}
+@media(max-width:800px){.savebar{bottom:calc(74px + env(safe-area-inset-bottom))}}
+@media print{
+ body.printing>*:not(#print-sheet){display:none!important}
+ body.printing #print-sheet{display:block!important;color:black;background:white;font:12pt/1.5 sans-serif;overflow-wrap:anywhere}
+ #print-sheet h1{font-size:24pt}#print-sheet h2{font-size:16pt}
+ #print-sheet article+article{break-before:page}
+ #print-sheet section{break-inside:avoid}
+ #print-sheet p{white-space:pre-wrap;margin-bottom:12pt}
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -439,6 +465,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
    <details id="settings"><summary>Settings</summary>
     <div class="paper pop">
      <label>Annual PTO <input id="pto-allowance-input" type="number" min="0" max="60" value="18"></label>
+     <button id="offline-button" onclick="offlinePlanner()">Download offline app</button>
      <button onclick="downloadPlan()">Download backup</button>
      <button onclick="document.getElementById('restore-file').click()">Restore backup</button>
      <input type="file" id="restore-file" accept=".json" hidden onchange="restorePlan(this)">
@@ -504,7 +531,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
  </div>
  <div id="fund-totals" aria-live="polite"></div>
  <div class="rowtitle"><h2>Trip expenses</h2><button onclick="switchTab('board')">My trips →</button></div>
- <p>Estimates start with a suggested split of each trip budget. Enter final amounts for settled categories. Blank actuals keep the estimate in the forecast. Enter 0 for a free item.</p>
+ <p>Estimates start with a suggested split of each trip budget. Enter final amounts for settled categories. Blank actuals keep the estimate in the forecast. Enter 0 for a free item. For cancelled trips record only the net cost after refunds.</p>
  <div id="ledgers"></div>
  <div class="paper opt-box"><h2>Monthly cash flow</h2>
  <p>Negative balances show a funding gap. Applied leave dates carry no expense until you add a trip.</p>
@@ -639,7 +666,8 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
         </section>
 
         <!-- TAB 3: MY TRIP BOARD -->
-        <section id="view-board" class="tab-view hidden">
+        <section id="view-journey" class="tab-view hidden"><form id="journey-form" oninput="journeyDirty=true" class="paper" onsubmit="event.preventDefault();saveJourney()"></form></section>
+        <section id="view-board"  class="tab-view hidden">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                 <div>
                     <h2 class="font-heading font-semibold text-xl sm:text-2xl text-ink">My Trip Board</h2>
@@ -648,7 +676,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
                 </div>
                 <div class="flex items-center gap-3 flex-wrap">
                     <div class="bg-surface border border-line rounded-xl px-3.5 py-2 shadow-soft">
-                        <span class="text-[10px] uppercase tracking-wide text-muted font-bold block leading-none">Est. Total Budget</span>
+                        <span class="text-[10px] uppercase tracking-wide text-muted font-bold block leading-none">2027 active budget</span>
                         <span id="board-total-budget" class="font-heading font-semibold text-base text-ink tabular">₹0</span>
                     </div>
                     <button onclick="exportItinerary()" class="bg-sage hover:bg-sage/90 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-soft flex items-center gap-2 cursor-pointer transition-colors">
@@ -657,6 +685,28 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
                 </div>
             </div>
 
+            <div class="paper journey-tools">
+              <details id="new-journey"><summary>+ New trip or history entry</summary>
+                <form onsubmit="event.preventDefault();createJourney()">
+                 <div class="opt-controls">
+                   <label>Destination<input id="new-name" required></label>
+                   <label>Departure<input id="new-from" type="date" min="2000-01-01" max="2099-12-31" required></label>
+                   <label>Return<input id="new-to" type="date" min="2000-01-01" max="2099-12-31" required></label>
+                 </div>
+                 <p>Starts on your wishlist. Trips outside 2027 are journal entries only.</p>
+                 <button class="find-link">Create trip</button>
+                </form>
+              </details>
+              <div class="journey-actions">
+                <label>Show <select id="stage-filter" onchange="renderTripBoard()"><option>All</option><option>Wishlist</option><option>Planned</option><option>Booked</option><option>Completed</option><option>Cancelled</option></select></label>
+                <button class="find-link" onclick="exportCalendar()">Calendar (.ics)</button>
+                <button class="find-link" onclick="exportBook()">Offline trip book</button>
+              </div>
+              <p>These exports include all planned, booked and completed trips. Calendar imports are snapshots. Cancellation deadlines appear as all-day events.</p>
+              <label><input id="with-refs" type="checkbox"> Include booking references in trip books and printouts</label>
+              <p>Travel notes and itineraries are included. Keep downloaded copies private.</p>
+              <div id="history-count"></div>
+            </div>
             <div id="board-content" class="space-y-4">
                 <!-- Populated by JS -->
             </div>
@@ -696,6 +746,7 @@ body .tab-view th.font-heading,body #calendar-grid .font-heading{
             </div>
         </section>
     </main>
+    <div id="print-sheet"></div>
 
     <!-- Calm Details & Notes Modal -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/35 backdrop-blur-[2px]">
@@ -1367,10 +1418,13 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             const c=getTripCustom(t);
             const estimate=c.estimate||splitBudget(c.budget), actual=c.actual||Array(6).fill(null);
             return {estimate,actual,spent:actual.reduce((s,x)=>s+(x??0),0),
-                forecast:estimate.reduce((s,x,i)=>s+(actual[i]??x),0)};
+                forecast:journal(t).status==='Cancelled'?actual.reduce((s,x)=>s+(x??0),0):estimate.reduce((s,x,i)=>s+(actual[i]??x),0)};
         }
         function commitments() {
-            return planned(state).map(t=>({date:t.startDate,cost:ledgerFor(t).forecast,id:t.id}));
+            return fundTrips().map(t=>({date:t.startDate,cost:ledgerFor(t).forecast,id:t.id}));
+        }
+        function fundTrips(){
+            return allBoard(state).filter(t=>!t.external && journal(t).status!=='Wishlist');
         }
         function project(f,entries) {
             const flows=[],departures={};
@@ -1434,19 +1488,19 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             showToast('Trip expenses updated');
         }
         function renderFund(){
-            const f=state.fund,rows=planned(state).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+            const f=state.fund,rows=fundTrips().sort((a,b)=>a.startDate.localeCompare(b.startDate));
             for(const key of ['limit','opening','monthly','unit']) byId('fund-'+key).value=f[key];
             byId('fund-enabled').checked=f.enabled;
             const m=project(f,commitments());
             const sum=fn=>rows.reduce((s,t)=>s+fn(t),0);
-            const stats=[['Estimated',sum(t=>getTripCustom(t).budget)],['Recorded',sum(t=>ledgerFor(t).spent)],['Forecast',m.total],
+            const stats=[['Estimated',sum(t=>journal(t).status==='Cancelled'?0:getTripCustom(t).budget)],['Recorded',sum(t=>ledgerFor(t).spent)],['Forecast',m.total],
                 [m.left<0?'Over budget':'Budget left',Math.abs(m.left)],['Monthly savings needed',m.need]];
             byId('fund-totals').innerHTML='<div class="metrics paper">'+stats.map(([name,v])=>`<div>${name}<b>${price(v)}</b></div>`).join('')+'</div>'+
                 `<p class="reason">${m.low<0?'Peak funding gap '+price(-m.low)+'. Increase monthly savings by '+price(m.need-f.monthly)+'.':'Current savings cover scheduled departures.'} ${m.left<0?'Annual limit exceeded by '+price(-m.left)+'.':''}</p>`;
             byId('ledgers').innerHTML=rows.map(t=>{
                 const c=getTripCustom(t),l=ledgerFor(t),bal=m.departures[t.id];
                 const field=(key,i,val)=>`<input type="number" min="0" max="100000000" step="0.01" ${key==='estimate'?'required':''} aria-label="${categories[i]} ${key}" id="${key}-${t.id}-${i}" value="${val??''}" placeholder="—">`;
-                return `<details class="paper"><summary>${escapeText(c.destination)} · ${fmtShort(t.startDate)}<br>
+                return `<details class="paper"><summary>${escapeText(c.destination)} · ${journal(t).status} · ${fmtShort(t.startDate)}<br>
                 Forecast ${price(l.forecast)} · ${bal<0?'Short by '+price(-bal):price(bal)+' left at departure'}</summary>
                 <form id="ledger-${t.id}" onsubmit="event.preventDefault();saveLedger('${t.id}')">
                 <div class="expense-grid"><b>Category</b><b>Estimate</b><b>Actual</b>
@@ -1578,8 +1632,214 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
         }
         TRIPS.forEach(countTrip);
 
+        const stages=['Wishlist','Planned','Booked','Completed','Cancelled'];
+        const approvals=['Not requested','Requested','Approved','Declined','Not required'];
+        const bookingKinds=['Flight','Train','Hotel','Bus','Car','Activity','Other'];
+        const inactive=status=>status==='Wishlist'||status==='Cancelled';
+        const calendarDate=d=>typeof d==='string' && /^20\d\d-\d\d-\d\d$/.test(d) && toISO(parseISO(d))===d;
+        function allBoard(s){
+            return [...TRIPS.filter(t=>s.selected.includes(t.id)),...s.customTrips,...(s.journeys||[])];
+        }
+        function manualTrip(id,destination,startDate,endDate){
+            const t={id,destination,startDate,endDate,budget:0,category:'journal',badge:'Personal trip',
+                badgeCls:'bg-sage-soft text-sage',holiday:'Personal trip',highlights:'Add activities in Manage trip.',
+                img:places[0].img,fallbackGrad:'var(--mist)',dateRange:startDate+' – '+endDate};
+            if(validDay(startDate)&&validDay(endDate)) return countTrip(t);
+            return {...t,daysOff:tripDays(t).length,pto:0,fl:0,external:true};
+        }
+        function restoreJourneys(raw,check){
+            if(raw===undefined) return [];
+            check(Array.isArray(raw));
+            const ids=new Set();
+            return raw.map(t=>{
+                check(record(t)&&typeof t.id==='string'&&/^journal-\d+$/.test(t.id)&&!ids.has(t.id));
+                ids.add(t.id);
+                check(typeof t.destination==='string'&&!!t.destination.trim()&&calendarDate(t.startDate)&&calendarDate(t.endDate));
+                check(t.startDate<=t.endDate && t.endDate<=addDaysISO(t.startDate,365));
+                return manualTrip(t.id,t.destination,t.startDate,t.endDate);
+            });
+        }
+        function validJournal(j){
+            return record(j)&&stages.includes(j.status)&&approvals.includes(j.leave)&&Number.isInteger(j.rating)&&j.rating>=0&&j.rating<=5
+                &&typeof j.review==='string'&&Array.isArray(j.days)&&j.days.length<=366&&j.days.every(x=>typeof x==='string')
+                &&Array.isArray(j.bookings)&&j.bookings.every(b=>record(b)&&bookingKinds.includes(b.kind)
+                  &&['name','ref','time'].every(k=>typeof b[k]==='string')&&['date','deadline'].every(k=>b[k]===''||calendarDate(b[k])));
+        }
+        function journal(t){
+            const c=getTripCustom(t);
+            return c.journal||{status:'Planned',leave:'Not requested',rating:0,review:'',days:[],bookings:[]};
+        }
+        function todayIndia(){
+            return new Date(Date.now()+19800000).toISOString().slice(0,10);
+        }
+        function countdown(t,today=todayIndia()){
+            const j=journal(t);
+            if(j.status==='Cancelled'||j.status==='Completed') return j.rating?j.rating+'/5 stars':'';
+            const n=Math.round((Date.parse(t.startDate)-Date.parse(today))/86400000);
+            return n>0?n+(n===1?' day to go':' days to go'):n===0?'Starts today':today<=t.endDate?'On trip':'Trip dates passed';
+        }
+        function deadlines(t){
+            const j=journal(t);
+            if(inactive(j.status)||j.status==='Completed') return '';
+            return j.bookings.filter(b=>b.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline)).map(b=>
+                escapeText(b.name||b.kind)+' · cancellation deadline '+b.deadline+(b.deadline<todayIndia()?' (passed)':'')).join('<br>');
+        }
+        function suggestedKit(t){
+            const name=getTripCustom(t).destination.toLowerCase();
+            const matches=places.filter(p=>name.includes(p.destination.toLowerCase()));
+            const kit=new Set(DEFAULT_PACKING);
+            const extras={Hills:['Warm layers','Walking shoes'],Coast:['Swimwear','Sunscreen'],Wildlife:['Binoculars','Neutral clothing'],
+                Heritage:['Walking shoes','Sun hat'],Culture:['Temple-appropriate clothing'],City:['Day bag','Transit card'],Nature:['Trail shoes','Reusable water bottle']};
+            for(const p of matches){
+                for(const item of extras[p.theme]||[]) kit.add(item);
+                if(p.mode==='I') ['Passport','Visa / entry documents','Travel insurance','Universal adapter'].forEach(x=>kit.add(x));
+                if(p.mode==='R') ['Driving licence','Vehicle documents'].forEach(x=>kit.add(x));
+            }
+            if(/ladakh|himachal|kashmir|ooty|coorg|araku/.test(name)) kit.add('Warm layers');
+            if(tripDays(t).some(d=>[6,7,8,9].includes(parseISO(d).getMonth()+1))) kit.add('Rain jacket');
+            return [...kit];
+        }
+        function addKit(id){
+            const t=findTripById(id),c=getTripCustom(t);
+            for(const item of suggestedKit(t)) c.packing[item]??=false;
+            saveState();renderTripBoard();openModal(id);
+        }
+        function refreshTrips(){
+            saveState();updateStats();renderCalendar();renderPlannerCards();renderTripBoard();
+        }
+        function createJourney(){
+            const name=byId('new-name').value.trim(),a=byId('new-from').value,b=byId('new-to').value;
+            if(!name||!calendarDate(a)||!calendarDate(b)||a>b||b>addDaysISO(a,365)) return showToast('Check name and dates · maximum 366 days');
+            const t=manualTrip('journal-'+Date.now(),name,a,b);
+            const j=journal(t);
+            j.status='Wishlist';
+            getTripCustom(t).journal=j;
+            state.journeys.push(t);
+            byId('new-name').value='';
+            byId('new-journey').open=false;
+            byId('stage-filter').value='All';
+            refreshTrips();manageTrip(t.id);
+        }
+        function selectList(values,current){
+            return values.map(v=>`<option ${v===current?'selected':''}>${v}</option>`).join('');
+        }
+        let editing=null, journeyDirty=false;
+        function bookingRow(b={kind:'Flight',name:'',ref:'',date:'',time:'',deadline:''}){
+            return `<fieldset class="booking"><label>Type<select data-key="kind">${selectList(bookingKinds,b.kind)}</select></label>
+                ${[['name','Provider / route'],['ref','Reference'],['date','Start date'],['time','Local times / checkout'],['deadline','Cancel by']].map(([key,label])=>
+                `<label>${label}<input data-key="${key}" type="${key==='date'||key==='deadline'?'date':'text'}" value="${escapeText(b[key])}"></label>`).join('')}
+                <button type="button" onclick="journeyDirty=true;this.closest('fieldset').remove()">Remove booking</button></fieldset>`;
+        }
+        function manageTrip(id){
+            const t=findTripById(id),c=getTripCustom(t),j=journal(t);
+            editing=id;
+            byId('journey-form').innerHTML=`
+                <div class="rowtitle"><h2>${escapeText(c.destination)}</h2><button type="button" onclick="switchTab('board')">Back to trips</button></div>
+                <p>${t.dateRange} · ${countdown(t)}</p>
+                <p>${t.external?'Outside the 2027 planning year. Journal only.':'Wishlist and cancelled trips release trip leave. Recorded costs on cancellations still count. Manual and optimiser dates remain.'}</p>
+                <div class="opt-controls"><label>Trip status<select id="j-status">${selectList(stages,j.status)}</select></label>
+                <label>Leave approval<select id="j-leave">${selectList(approvals,j.leave)}</select></label></div>
+                <h3>Day by day</h3>
+                ${tripDays(t).map((d,i)=>`<label class="dayline">Day ${i+1} · ${fmtShort(d)}<textarea rows="2" id="day-${i}" placeholder="Times, stops, meals or meeting points">${escapeText(j.days[i]||'')}</textarea></label>`).join('')}
+                <h3>Reservations</h3><p>References are saved locally and included in JSON backups. Avoid payment details and identity numbers.</p>
+                <div id="bookings">${j.bookings.map(bookingRow).join('')}</div>
+                <button type="button" class="find-link" onclick="byId('bookings').insertAdjacentHTML('beforeend',bookingRow())">+ Add booking</button>
+                <h3>Trip memories</h3><label>Rating<select id="j-rating">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${n===j.rating?'selected':''}>${n?n+' / 5':'Unrated'}</option>`).join('')}</select></label>
+                <label>Notes for next time<textarea id="j-review" rows="3">${escapeText(j.review)}</textarea></label>
+                <div class="savebar"><button class="find-link">Save trip</button><span id="journey-error" role="alert"></span></div>`;
+            switchTab('journey');
+        }
+        function setJournal(t,j){
+            if(!validJournal(j)) return 'Check the booking dates and trip details.';
+            const c=getTripCustom(t),previous=c.journal;
+            c.journal=j;
+            if(!t.external && inactive(previous?.status) && !inactive(j.status)){
+                const warning=issues(recalculate(state))[0];
+                if(warning){ c.journal=previous;recalculate(state);return warning; }
+            }
+            recalculate(state);
+            return '';
+        }
+        function saveJourney(){
+            const t=findTripById(editing);
+            const j={status:byId('j-status').value,leave:byId('j-leave').value,rating:Number(byId('j-rating').value),
+                review:byId('j-review').value,days:tripDays(t).map((_,i)=>byId('day-'+i).value),
+                bookings:[...byId('bookings').querySelectorAll('fieldset')].map(row=>Object.fromEntries(
+                  [...row.querySelectorAll('[data-key]')].map(el=>[el.dataset.key,el.value])))};
+            const error=setJournal(t,j);
+            if(error){byId('journey-error').textContent=error;return;}
+            byId('stage-filter').value='All';
+            editing=null;journeyDirty=false;refreshTrips();switchTab('board');showToast('Trip updated');
+        }
+        function icsText(s){
+            return String(s).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,x=>'\\'+x);
+        }
+        function foldLine(s){
+            let result='',length=0;
+            for(const ch of s){
+                const n=ch.codePointAt(0),bytes=n<128?1:n<2048?2:n<65536?3:4;
+                if(length+bytes>75){result+='\r\n ';length=1;}
+                result+=ch;length+=bytes;
+            }
+            return result;
+        }
+        function calendarFile(trips){
+            const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Away//Trip planner//EN','CALSCALE:GREGORIAN'];
+            const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');
+            function event(id,start,end,name){
+                lines.push('BEGIN:VEVENT','UID:'+id+'@away.barathdasari.github.io','DTSTAMP:'+stamp,
+                    'DTSTART;VALUE=DATE:'+start.replaceAll('-',''),'DTEND;VALUE=DATE:'+addDaysISO(end,1).replaceAll('-',''),
+                    'SUMMARY:'+icsText(name),'CLASS:PRIVATE','END:VEVENT');
+            }
+            for(const t of trips){
+                const c=getTripCustom(t),j=journal(t);
+                if(inactive(j.status)) continue;
+                event(t.id,t.startDate,t.endDate,c.destination);
+                if(j.status!=='Completed') j.bookings.forEach((b,i)=>{
+                    if(b.deadline) event(t.id+'-cancel-'+i,b.deadline,b.deadline,'Cancel by today · '+b.kind+' · '+c.destination);
+                });
+            }
+            return [...lines,'END:VCALENDAR',''].map(foldLine).join('\r\n');
+        }
+        function downloadText(filename,type,body){
+            const a=document.createElement('a');
+            a.href=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
+            a.download=filename;document.body.append(a);a.click();a.remove();
+            setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        }
+        function exportCalendar(){
+            const trips=allBoard(state).filter(t=>!inactive(journal(t).status));
+            if(!trips.length) return showToast('Add a planned or booked trip first');
+            downloadText('Away-trips.ics','text/calendar',calendarFile(trips));
+        }
+        function tripSheet(t,privateRefs){
+            const c=getTripCustom(t),j=journal(t),esc=escapeText;
+            return `<article><small>AWAY · ${j.status} · Leave · ${j.leave}</small>
+                <h1>${esc(c.destination)}</h1><b>${t.dateRange} · ${price(c.budget)}</b>
+                <p>${esc(c.notes)}</p><h2>Itinerary</h2>
+                ${tripDays(t).map((d,i)=>`<section><b>${d} · Day ${i+1}</b><p>${esc(j.days[i]||'Open day')}</p></section>`).join('')}
+                ${j.bookings.length?'<h2>Reservations</h2>':''}
+                ${j.bookings.map(b=>`<p>${[b.kind,b.name,b.date,b.time,privateRefs&&b.ref?'Ref '+b.ref:'',b.deadline?'Cancel by '+b.deadline:''].filter(Boolean).map(esc).join(' · ')}</p>`).join('')}
+                <h2>Packing</h2>${Object.entries(c.packing).map(([name,done])=>`<div>${done?'☑':'☐'} ${esc(name)}</div>`).join('')}
+                ${j.status==='Completed'?'<p>'+esc(j.review)+'</p>':''}</article>`;
+        }
+        function exportBook(id,print=false){
+            const trips=id?[findTripById(id)]:allBoard(state).filter(t=>!inactive(journal(t).status)).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+            if(!trips.length) return showToast('No active trips');
+            const sheet=trips.map(t=>tripSheet(t,byId('with-refs').checked)).join('');
+            if(print){
+                byId('print-sheet').innerHTML=sheet;
+                document.body.classList.add('printing');
+                window.addEventListener('afterprint',()=>{document.body.classList.remove('printing');byId('print-sheet').innerHTML='';},{once:true});
+                window.print();
+                return;
+            }
+            const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Away · Trip book</title><style>body{max-width:680px;margin:2rem auto;padding:0 20px;color:#163f39;font:16px/1.5 system-ui;overflow-wrap:anywhere}p{white-space:pre-wrap}article+article{break-before:page;border-top:2px solid;padding-top:30px}section{break-inside:avoid}h2{color:#216c60}</style><body>'+sheet+'</body></html>';
+            downloadText('Away-trip-book.html','text/html',html);
+        }
+
         function planned(s) {
-            return [...TRIPS.filter(t => s.selected.includes(t.id)), ...s.customTrips];
+            return allBoard(s).filter(t=>!t.external && !inactive(s.custom[t.id]?.journal?.status));
         }
         function recalculate(s) {
             const dates = [...new Set([...s.manual, ...(s.bridge||[]).filter(workday), ...planned(s).flatMap(tripDays).filter(workday)])].sort();
@@ -1619,10 +1879,14 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             check(ids.length === new Set(ids).size);
             const custom = {};
             for (const [id,c] of Object.entries(raw.custom)) {
-                check(TRIPS.some(t => t.id === id) || /^custom-2027-\d\d-\d\d-\d+$/.test(id));
+                check(/^journal-\d+$/.test(id) || TRIPS.some(t => t.id === id) || /^custom-2027-\d\d-\d\d-\d+$/.test(id));
                 check(record(c) && typeof c.destination === 'string' && typeof c.notes === 'string' && money(c.budget));
                 check(record(c.packing) && Object.values(c.packing).every(v => typeof v === 'boolean'));
                 custom[id] = {destination:c.destination, notes:c.notes, budget:c.budget, packing:c.packing};
+                if(c.journal!==undefined){
+                    check(validJournal(c.journal));
+                    custom[id].journal=c.journal;
+                }
                 if(c.estimate!==undefined){
                     check(Array.isArray(c.estimate)&&c.estimate.length===6&&c.estimate.every(money));
                     check(Math.abs(c.estimate.reduce((a,b)=>a+b,0)-c.budget)<0.01);
@@ -1636,7 +1900,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             const bridge=raw.bridge===undefined?[]:raw.bridge;
             check(Array.isArray(bridge) && bridge.length<=365 && bridge.every((d,i)=>validDay(d) && (!i || d>bridge[i-1])));
             check(raw.fund===undefined||validFund(raw.fund));
-            return recalculate({version:3, fund:{...(raw.fund||fundDefaults)}, bridge, selected:raw.selected, customTrips, manual:[...new Set(manual)],
+            return recalculate({version:3, journeys:restoreJourneys(raw.journeys,check), fund:{...(raw.fund||fundDefaults)}, bridge, selected:raw.selected, customTrips, manual:[...new Set(manual)],
                 ptoAllowance:raw.ptoAllowance, custom});
         }
 
@@ -1712,12 +1976,11 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
 
 
         function getAllPlannedTrips() {
-            const preset = TRIPS.filter(t => state.selected.includes(t.id));
-            return [...preset, ...state.customTrips];
+            return planned(state);
         }
 
         function findTripById(id) {
-            return TRIPS.find(x => x.id === id) || state.customTrips.find(x => x.id === id);
+            return TRIPS.find(x => x.id === id) || state.customTrips.find(x => x.id === id) || state.journeys.find(x=>x.id===id);
         }
 
         function getTripCustom(trip) {
@@ -2065,18 +2328,24 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
 
         // --- Toggle Pre-Curated Suggested Trip (Syncs PTO/FL dates onto calendar) ---
         function toggleTrip(id) {
+            const saved=allBoard(state).find(t=>t.id===id);
+            if(saved && state.custom[id]?.journal && !confirm('Remove this trip and its journal from the board? To retain the entry, use Manage trip and select Cancelled.')) return;
             const preset = TRIPS.find(t => t.id === id);
             if (preset) {
                 const idx = state.selected.indexOf(id);
                 if (idx > -1) {
                     state.selected.splice(idx, 1);
+                    if(state.custom[id]) delete state.custom[id].journal;
                     showToast('Removed ' + preset.destination);
                 } else {
+                    if (state.custom[id]?.journal) state.custom[id].journal.status='Planned';
                     if (!canAdd(preset)) return;
                     state.selected.push(id);
                     showToast('Added ' + preset.destination);
                 }
             } else {
+                state.journeys=state.journeys.filter(t=>t.id!==id);
+                delete state.custom[id];
                 // Removing a custom calendar trip
                 state.customTrips = state.customTrips.filter(t => t.id !== id);
                 showToast('Removed trip from My Trip Board');
@@ -2103,9 +2372,11 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
         }
 
         function resetAllSelections() {
-            if (!confirm('Clear all trips and selected leave?')) return;
+            if (!confirm('Clear the entire trip board including history, wishlists and selected leave? Download a backup first to keep a copy.')) return;
             state.bridge = [];
             state.manual = [];
+            state.journeys=[];
+            for(const c of Object.values(state.custom)) delete c.journal;
             state.selected = [];
             state.customTrips = [];
             state.ptoDates = [];
@@ -2281,8 +2552,18 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
         // --- Render My Trip Board ---
         function renderTripBoard() {
             const container = document.getElementById('board-content');
-            const chosen = getAllPlannedTrips();
-            let totalBudget = 0;
+            const all=allBoard(state).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+            const filter=byId('stage-filter').value||'All';
+            const chosen=all.filter(t=>filter==='All'||journal(t).status===filter);
+            const history=all.filter(t=>journal(t).status==='Completed');
+            const ratings=history.map(t=>journal(t).rating).filter(Boolean);
+            byId('history-count').textContent=history.length+' completed trips · '+history.reduce((n,t)=>n+t.daysOff,0)+' trip days'+(ratings.length?' · '+(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1)+'/5 average':'');
+            const totalBudget=planned(state).reduce((n,t)=>n+Number(getTripCustom(t).budget),0);
+            if(!chosen.length && all.length){
+                container.innerHTML='<p>No trips in this category.</p>';
+                byId('board-total-budget').textContent=price(totalBudget);
+                return;
+            }
 
             if (chosen.length === 0) {
                 container.innerHTML = `
@@ -2303,7 +2584,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
 
             container.innerHTML = chosen.map(t => {
                 const c = getTripCustom(t);
-                totalBudget += Number(c.budget) || 0;
+                const j=journal(t);
                 const items = Object.keys(c.packing || {});
                 const done = items.filter(k => c.packing[k]).length;
                 return `
@@ -2317,7 +2598,9 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                                     <h3 class="font-heading font-semibold text-lg text-ink">${escapeText(c.destination)}</h3>
                                     <span class="font-heading font-medium text-[10px] px-2 py-0.5 rounded-full border ${t.badgeCls}">${t.badge}</span>
                                 </div>
-                                <p class="text-xs text-muted tabular mt-0.5">${t.dateRange} · ${t.daysOff}d off · ${t.pto} PTO${t.fl ? ` + ${t.fl} FL` : ''}</p>
+                                <p class="text-xs text-muted tabular mt-0.5">${t.dateRange} · ${t.daysOff} days · ${t.external?'Journal only':t.pto+' PTO + '+t.fl+' FL'}</p>
+                                <p class="text-sage font-bold">${j.status} · Leave · ${j.leave} · ${countdown(t)}</p>
+                                <p class="text-sm">${deadlines(t)}</p>
                                 ${c.notes ? `<p class="text-xs text-ink bg-canvas border border-line rounded-lg px-2.5 py-1 mt-1.5 inline-block">${escapeText(c.notes)}</p>` : ''}
                             </div>
                         </div>
@@ -2335,6 +2618,12 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
                                     <i data-lucide="x" class="w-4 h-4"></i>
                                 </button>
                             </div>
+                        </div>
+                        <div class="journey-actions">
+                          <button class="find-link" onclick="manageTrip('${t.id}')">Manage trip</button>
+                          <button onclick="addKit('${t.id}')">Add packing suggestions</button>
+                          <button onclick="exportBook('${t.id}',true)">Print / PDF</button>
+                          <button onclick="exportBook('${t.id}')">Offline copy</button>
                         </div>
                     </div>`;
             }).join('');
@@ -2421,7 +2710,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             const t = findTripById(tripId);
             if (!t) return;
             const c = getTripCustom(t);
-            const isSelected = !!findTripById(tripId) && (state.selected.includes(tripId) || state.customTrips.some(x => x.id === tripId));
+            const isSelected = !!findTripById(tripId) && (state.selected.includes(tripId) || state.customTrips.some(x => x.id === tripId) || state.journeys.some(x=>x.id===tripId));
             document.getElementById('modal-img-wrap').style.background = t.fallbackGrad;
             const img = document.getElementById('modal-img');
             img.style.display = 'block';
@@ -2493,7 +2782,7 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
 
         function toggleTripFromModal() {
             if (!currentModalTripId) return;
-            const wasCustom = state.customTrips.some(x => x.id === currentModalTripId);
+            const wasCustom = !TRIPS.some(t=>t.id===currentModalTripId);
             toggleTrip(currentModalTripId);
             if (wasCustom) closeModal();
             else openModal(currentModalTripId);
@@ -2701,6 +2990,11 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
         }
 
         function switchTab(tabName) {
+            if(journeyDirty && tabName!=='journey'){
+                if(!confirm('Discard unsaved trip changes?')) return;
+                journeyDirty=false;
+            }
+            if(tabName==='board') renderTripBoard();
             if(tabName==='fund') renderFund();
             if(tabName==='optimise') comparePlans();
             if(tabName==='finder') renderFinder();
@@ -2711,8 +3005,8 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':tabName==='fund'?'board':tabName==='fund'?'board':tabName));
-                if (btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':tabName)) btn.setAttribute('aria-current','page');
+                btn.classList.toggle('active', btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':['fund','journey'].includes(tabName)?'board':tabName==='fund'?'board':tabName));
+                if (btn.dataset.tab === (tabName==='optimise'?'home':tabName==='finder'?'planner':['fund','journey'].includes(tabName)?'board':tabName)) btn.setAttribute('aria-current','page');
                 else btn.removeAttribute('aria-current');
             });
             window.lucide?.createIcons();
@@ -2766,6 +3060,23 @@ Istanbul|Türkiye|Heritage|I15|7|82|15|Bosphorus and historic peninsula|3-5,9-11
             closeModal();
             closeSuggestionDrawer();
         });
+        // Take a clean snapshot before any local data is rendered. Backups travel separately.
+        const offlineTemplate=document.documentElement?.cloneNode(true);
+        function offlinePlanner(){
+            const copy=offlineTemplate.cloneNode(true);
+            copy.querySelectorAll('script[src],link,style:not(#away-css),#offline-button').forEach(el=>el.remove());
+            const css=[...document.querySelectorAll('style:not(#away-css)')].map(el=>el.textContent).join('\n');
+            const base=copy.querySelector('#away-css');
+            base.textContent+= '\n'+css.replace(/<\/style/gi,'')+
+                '\ni[data-lucide]{display:inline-block}i[data-lucide]::before{content:"•"}i[data-lucide="x"]::before{content:"×"}i[data-lucide="moon"]::before{content:"☾"}i[data-lucide="sun"]::before{content:"☀"}';
+            const policy=document.createElement('meta');
+            policy.httpEquiv='Content-Security-Policy';
+            policy.content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:";
+            copy.querySelector('head').prepend(policy);
+            if(!confirm('Download the offline planner without personal data? Download a JSON backup separately and restore it in the offline copy. Photos and web fonts require the hosted version.')) return;
+            downloadText('Away-offline.html','text/html','<!doctype html>'+copy.outerHTML);
+        }
+
         // Init
         window.addEventListener('DOMContentLoaded', () => {
             let dark = false;
